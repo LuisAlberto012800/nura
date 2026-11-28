@@ -6,7 +6,7 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 
-export const metadata = { title: "Citas · Nura" };
+export const metadata = { title: "Reservas · Nura" };
 export const dynamic = "force-dynamic";
 
 export default async function Citas() {
@@ -17,10 +17,10 @@ export default async function Citas() {
   return (
     <main className="pantalla">
       <div className="contenido">
-        <h1 className="titulo">Citas</h1>
+        <h1 className="titulo">Reservas</h1>
         <div className="tarjeta vacio">
           <Espejo tamano={44} />
-          <strong>Aún no tienes citas.</strong>
+          <strong>Aún no tienes reservas.</strong>
           <p>Cuando reserves un trabajo, aquí verás la fecha, la dirección y podrás volver a reservar en un toque.</p>
           <Link href="/inicio" className="btn">
             Ver trabajos cerca

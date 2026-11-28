@@ -21,6 +21,9 @@ const TRAZOS = {
   basura: "M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13",
   menu: "M4 7h16M4 12h16M4 17h16",
   cerrar: "M6 6l12 12M18 6L6 18",
+  ubicacion: "M12 20.5s-6.5-5.4-6.5-10.8a6.5 6.5 0 0 1 13 0c0 5.4-6.5 10.8-6.5 10.8zM12 12a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z",
+  luna: "M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z",
+  campana: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20h4",
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

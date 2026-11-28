@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icono } from "@/components/Iconos";
+import { Espejo } from "@/components/Logo";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { salonPorSlug } from "@/lib/publico";
 import { duracionTexto, enlaceWhatsApp, pesos } from "@/lib/formato";
-import { esDiaValido, fechaLarga } from "@/lib/tiempo";
+import { aInstante, esDiaValido, fechaLarga } from "@/lib/tiempo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cita apartada · Nura" };
@@ -27,14 +27,21 @@ export default async function Listo({ params, searchParams }: { params: Promise<
   const nombre = (sp.n ?? "").slice(0, 40);
   const codigo = (sp.c ?? "").replace(/[^A-Z0-9]/g, "").slice(0, 20);
   const total = servicio && codigo && /^\d+$/.test(sp.t ?? "") ? Math.min(servicio.precio, Number(sp.t)) : servicio?.precio;
-  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.direccion ? `${salon.direccion}, ` : ""}${salon.colonia}, Guadalajara`)}`;
+  const direccion = `${salon.direccion ? `${salon.direccion}, ` : ""}${salon.colonia}, Guadalajara`;
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`;
+  const calendario = `/api/calendario?${new URLSearchParams({
+    t: `${servicio?.nombre ?? "Cita"}${estilista ? ` con ${estilista.nombre.split(" ")[0]}` : ""} · ${salon.nombre}`,
+    i: aInstante(sp.d, sp.h as string),
+    m: String(servicio?.duracion_min ?? 60),
+    l: `${salon.nombre}, ${direccion}`,
+  })}`;
 
   return (
     <main className="pantalla">
       <div className="contenido" style={{ gap: 18 }}>
         <div className="confirmada">
           <span className="circulo-listo" aria-hidden="true">
-            <Icono nombre="check" tamano={40} grosor={2.4} />
+            <Espejo tamano={44} />
           </span>
           <h1 className="titulo">
             Listo. {dia} {Number(sp.d.slice(8))}, {sp.h}
@@ -79,21 +86,24 @@ export default async function Listo({ params, searchParams }: { params: Promise<
           )}
         </div>
 
-        <div className="fila" style={{ gap: 10 }}>
+        <div className="fila botones-par">
+          <a className="btn btn-sec" href={calendario}>
+            Agregar al calendario
+          </a>
           <a className="btn btn-sec" href={mapa} target="_blank" rel="noreferrer">
             Cómo llegar
           </a>
-          {salon.whatsapp && (
-            <a
-              className="btn btn-sec"
-              href={enlaceWhatsApp(salon.whatsapp, `Hola, soy ${nombre}. Acabo de reservar ${servicio?.nombre.toLowerCase() ?? "una cita"} el ${cuando} en Nura.`)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Avisar
-            </a>
-          )}
         </div>
+        {salon.whatsapp && (
+          <a
+            className="enlace-suave"
+            href={enlaceWhatsApp(salon.whatsapp, `Hola, soy ${nombre}. Acabo de reservar ${servicio?.nombre.toLowerCase() ?? "una cita"} el ${cuando} en Nura.`)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Avisar a {salon.nombre} por WhatsApp
+          </a>
+        )}
 
         <div className="accion-fija">
           <Link className="btn" href={`/b/${slug}`}>

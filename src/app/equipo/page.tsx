@@ -86,7 +86,7 @@ export default async function Equipo() {
         <AgregarBarbero invitacion={invitacion} salon={salon.nombre} />
 
         {solicitudes.map((sol) => (
-          <section key={sol.id} className="tarjeta tarjeta-azul" aria-label={`Solicitud de ${sol.nombre}`}>
+          <section key={sol.id} className="tarjeta tarjeta-aviso" aria-label={`Solicitud de ${sol.nombre}`}>
             <strong style={{ fontSize: 16 }}>{sol.nombre} quiere unirse a tu equipo</strong>
             <span className="meta">Acepta solo si trabaja contigo. Podrá ver la agenda y los clientes, y subir sus trabajos. No podrá cambiar precios ni horarios.</span>
             <form action={responderSolicitud} style={{ display: "flex", flexDirection: "column", gap: 10 }}>

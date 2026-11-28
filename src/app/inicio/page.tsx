@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BarraClienta } from "@/components/BarraClienta";
 import { Espejo, Logo } from "@/components/Logo";
+import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -49,17 +50,25 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   const guardado = user.user_metadata?.cabello as string | undefined;
   const cabello = sp.cabello === "todos" ? undefined : (sp.cabello ?? guardado);
   const servicio = CATEGORIAS.some((c) => c.valor === sp.servicio) ? sp.servicio : undefined;
+  const q = (sp.q ?? "").trim().slice(0, 60);
 
   let consulta = supabase
     .from("trabajos")
     .select("id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(nombre)")
     .eq("publicado", true)
     .order("creado_en", { ascending: false })
-    .limit(40);
+    .limit(q ? 150 : 40);
   if (cabello && CABELLOS.some((c) => c.valor === cabello)) consulta = consulta.eq("tipo_cabello", cabello);
   if (servicio) consulta = consulta.eq("categoria", servicio);
   const { data } = await consulta;
-  const trabajos = (data ?? []) as unknown as Trabajo[];
+  // Búsqueda por texto: servicio, título, quién lo hizo, barbería o colonia.
+  const sinAcentos = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const palabras = sinAcentos(q).split(/\s+/).filter(Boolean);
+  const trabajos = ((data ?? []) as unknown as Trabajo[]).filter((t) => {
+    if (!palabras.length) return true;
+    const texto = sinAcentos([t.titulo, t.servicio?.nombre, t.categoria, t.tipo_cabello, t.estilista?.nombre, t.salon?.nombre, t.colonia].filter(Boolean).join(" "));
+    return palabras.every((p) => texto.includes(p));
+  }).slice(0, 40);
 
   const columnas: Trabajo[][] = [[], []];
   const alturas = [0, 0];
@@ -71,10 +80,10 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
   const enlace = (cambios: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const final = { cabello: sp.cabello ?? (guardado ? guardado : undefined), servicio, ...cambios };
+    const final = { cabello: sp.cabello ?? (guardado ? guardado : undefined), servicio, q: q || undefined, ...cambios };
     Object.entries(final).forEach(([k, v]) => v && p.set(k, v));
-    const q = p.toString();
-    return q ? `/inicio?${q}` : "/inicio";
+    const cadena = p.toString();
+    return cadena ? `/inicio?${cadena}` : "/inicio";
   };
   const textoCabello = CABELLOS.find((c) => c.valor === cabello)?.texto;
 
@@ -84,10 +93,22 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
         <div className="fila-separada">
           <Logo alto={30} />
           <span className="ubicacion">
-            <span className="punto-azul" />
+            <Icono nombre="ubicacion" tamano={16} />
             Guadalajara
           </span>
         </div>
+
+        <form className="busqueda" role="search" action="/inicio">
+          <Icono nombre="buscar" tamano={18} />
+          <input name="q" defaultValue={q} placeholder="Balayage, fade, rizos…" aria-label="Buscar trabajos" autoComplete="off" enterKeyHint="search" />
+          {sp.cabello && <input type="hidden" name="cabello" value={sp.cabello} />}
+          {servicio && <input type="hidden" name="servicio" value={servicio} />}
+          {q && (
+            <Link href={enlace({ q: undefined })} className="busqueda-limpiar" aria-label="Borrar búsqueda">
+              <Icono nombre="cerrar" tamano={16} />
+            </Link>
+          )}
+        </form>
 
         <nav className="chips-equipo" aria-label="Filtrar">
           <Link href={enlace({ cabello: "todos", servicio: undefined })} className={`chip${!cabello && !servicio ? " activo" : ""}`}>
@@ -108,9 +129,9 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
         <div className="fila-separada" style={{ alignItems: "baseline" }}>
           <h1 className="titulo" style={{ fontSize: 24 }}>
-            Cerca de ti
+            {q ? `${trabajos.length} ${trabajos.length === 1 ? "trabajo" : "trabajos"}` : "Cerca de ti"}
           </h1>
-          <span className="meta">{textoCabello ? `para cabello ${textoCabello.toLowerCase()}` : "todos los tipos de cabello"}</span>
+          <span className="meta">{q ? `para “${q}”` : textoCabello ? `para cabello ${textoCabello.toLowerCase()}` : "todos los tipos de cabello"}</span>
         </div>
 
         {trabajos.length > 0 ? (
@@ -131,13 +152,13 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           <div className="tarjeta vacio">
             <Espejo tamano={44} />
             <strong>
-              {cabello || servicio ? "Todavía no hay trabajos con esos filtros." : "Todavía no hay trabajos publicados."}
+              {q ? `No encontramos trabajos para “${q}”.` : cabello || servicio ? "Todavía no hay trabajos con esos filtros." : "Todavía no hay trabajos publicados."}
             </strong>
             <p>
               Estamos sumando barberías y estéticas de Guadalajara. Muy pronto vas a ver aquí trabajos reales cerca de ti, con
               su precio y quién los hizo.
             </p>
-            {(cabello || servicio) && (
+            {(cabello || servicio || q) && (
               <Link href="/inicio?cabello=todos" className="btn btn-sec">
                 Ver todos
               </Link>

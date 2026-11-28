@@ -32,18 +32,19 @@ export function Bienvenida({ fotos }: { fotos: FotoMosaico[] }) {
       <div className="bienvenida-panel">
         <Logo alto={44} color="#fbf7f2" cuenta="#f29466" />
         <h1>Mira el trabajo de quien está cerca.</h1>
-        <p>Fotos reales, precio exacto y quién lo hizo, antes de sentarte.</p>
+        <p>Fotos reales, precio exacto y quién lo hizo. Antes de sentarte.</p>
         <div className="bienvenida-botones">
-          <Link href="/registro" className="btn">
-            Registrarse
+          <Link href="/registro/cuenta?rol=cliente" className="btn">
+            Busco quién me atienda
           </Link>
-          <Link href="/entrar" className="btn btn-oscuro">
-            Iniciar sesión
+          <Link href="/registro/cuenta?rol=profesional" className="btn btn-oscuro">
+            Soy estilista o barbero
           </Link>
         </div>
-        <p className="bienvenida-legal">
-          Al continuar aceptas los términos de uso y el aviso de privacidad de Nura.
+        <p className="bienvenida-entrar">
+          ¿Ya tienes cuenta? <Link href="/entrar">Entrar</Link>
         </p>
+        <p className="bienvenida-legal">Al continuar aceptas los términos de uso y el aviso de privacidad de Nura.</p>
       </div>
     </main>
   );

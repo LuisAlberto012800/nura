@@ -32,7 +32,7 @@ export default async function Tu() {
     <main className="pantalla">
       <div className="contenido">
         <div className="fila" style={{ gap: 14 }}>
-          <span className="avatar">{nombre.charAt(0).toUpperCase()}</span>
+          <span className="avatar avatar-grande">{nombre.charAt(0).toUpperCase()}</span>
           <div style={{ minWidth: 0 }}>
             <h1 className="titulo" style={{ fontSize: 22 }}>
               {nombre.includes("@") ? "Tu cuenta" : nombre.split(" ")[0]}
@@ -59,25 +59,28 @@ export default async function Tu() {
           </div>
         </section>
 
-        <ul className="filas tarjeta" style={{ padding: "0 16px", gap: 0 }}>
+        <ul className="filas-iconos">
           <li>
-            <Link href="/chats" className="fila-precio">
-              <p>Mis mensajes</p>
+            <Link href="/chats">
+              <Icono nombre="mensaje" tamano={20} />
+              <span>Mis mensajes</span>
               <Icono nombre="siguiente" tamano={16} />
             </Link>
           </li>
           <li>
-            <Link href="/alta" className="fila-precio" style={{ color: "var(--accion-500)" }}>
-              <p>Soy estilista: abrir cuenta profesional</p>
-              <Icono nombre="siguiente" tamano={16} />
-            </Link>
-          </li>
-          <li>
-            <Link href="/unirme" className="fila-precio">
-              <p>
+            <Link href="/unirme">
+              <Icono nombre="clientes" tamano={20} />
+              <span>
                 Trabajo en una barbería
                 <small>Únete a su equipo en Nura</small>
-              </p>
+              </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/alta" className="accion">
+              <Icono nombre="camara" tamano={20} />
+              <span>Soy estilista: abrir cuenta profesional</span>
               <Icono nombre="siguiente" tamano={16} />
             </Link>
           </li>

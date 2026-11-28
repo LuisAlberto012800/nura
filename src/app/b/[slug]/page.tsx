@@ -262,7 +262,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
         )}
 
         {vacantes.length > 0 && (
-          <Link href={vacantes.length === 1 ? `/empleos/${vacantes[0].id}` : "/empleos"} className="tarjeta tarjeta-azul enlace-unirme">
+          <Link href={vacantes.length === 1 ? `/empleos/${vacantes[0].id}` : "/empleos"} className="tarjeta tarjeta-aviso enlace-unirme">
             <span>
               <strong>Están contratando</strong>
               <span className="meta">

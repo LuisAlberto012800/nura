@@ -151,7 +151,7 @@ export default async function Hoy() {
         </div>
 
         {solicitudes.length > 0 && (
-          <Link href="/equipo" className="tarjeta tarjeta-azul enlace-unirme">
+          <Link href="/equipo" className="tarjeta tarjeta-aviso enlace-unirme">
             <span>
               <strong>
                 {solicitudes.length === 1 ? `${solicitudes[0].nombre} quiere unirse a tu equipo` : `${solicitudes.length} barberos quieren unirse a tu equipo`}
@@ -163,7 +163,7 @@ export default async function Hoy() {
         )}
 
         {sinLeer > 0 && (
-          <Link href="/mensajes" className="tarjeta tarjeta-azul enlace-unirme">
+          <Link href="/mensajes" className="tarjeta tarjeta-aviso enlace-unirme">
             <span>
               <strong>{sinLeer === 1 ? "1 mensaje sin leer" : `${sinLeer} mensajes sin leer`}</strong>
               <span className="meta">Clientes que te escribieron por el chat.</span>
@@ -173,8 +173,8 @@ export default async function Hoy() {
         )}
 
         {porConfirmar.length > 0 && (
-          <section className="tarjeta tarjeta-azul" aria-labelledby="reservas">
-            <h2 id="reservas" className="etiqueta" style={{ color: "var(--azul-700)" }}>
+          <section className="tarjeta tarjeta-aviso" aria-labelledby="reservas">
+            <h2 id="reservas" className="etiqueta">
               {porConfirmar.length === 1 ? "1 reserva por confirmar" : `${porConfirmar.length} reservas por confirmar`}
             </h2>
             <ul className="lista-citas">{porConfirmar.map((c) => filaCita(c, true))}</ul>

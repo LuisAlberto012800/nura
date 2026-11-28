@@ -3,9 +3,9 @@ import { Icono, type NombreIcono } from "./Iconos";
 import { ChipSupervisor } from "./ChipSupervisor";
 
 const PESTANAS: { clave: "inicio" | "citas" | "tu"; texto: string; href: string; icono: NombreIcono }[] = [
-  { clave: "inicio", texto: "Inicio", href: "/inicio", icono: "descubrir" },
-  { clave: "citas", texto: "Citas", href: "/citas", icono: "agenda" },
-  { clave: "tu", texto: "Tú", href: "/tu", icono: "usuario" },
+  { clave: "inicio", texto: "Descubrir", href: "/inicio", icono: "descubrir" },
+  { clave: "citas", texto: "Reservas", href: "/citas", icono: "agenda" },
+  { clave: "tu", texto: "Yo", href: "/tu", icono: "usuario" },
 ];
 
 // Barra inferior de la clienta: tres pestañas.

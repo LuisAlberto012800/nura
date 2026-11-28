@@ -30,7 +30,7 @@ export async function BarraBarberia({ activa }: { activa: Pestana }) {
       {LADO_A.map(enlace)}
       <Link href="/subir" aria-label="Subir trabajo" aria-current={activa === "subir" ? "page" : undefined}>
         <span className="central">
-          <Icono nombre="camara" tamano={24} />
+          <Icono nombre="mas" tamano={26} grosor={2.4} />
         </span>
       </Link>
       {enlace(CLIENTES)}
