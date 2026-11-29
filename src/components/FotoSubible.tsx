@@ -29,6 +29,7 @@ export function FotoSubible({
   const [error, setError] = useState<string | null>(null);
   const [, iniciar] = useTransition();
   const [confirmar, setConfirmar] = useState(false);
+  const [opciones, setOpciones] = useState(false);
   const [quitando, setQuitando] = useState(false);
   const esPerfil = forma === "circulo";
 
@@ -72,7 +73,14 @@ export function FotoSubible({
 
   return (
     <div className={`foto-subible ${forma === "portada" ? "banda" : "circulo"}`}>
-      <button type="button" className="foto-subible-boton" onClick={() => entrada.current?.click()} disabled={subiendo} aria-label={foto ? "Cambiar foto" : "Agregar foto"}>
+      <button
+        type="button"
+        className="foto-subible-boton"
+        onClick={() => (foto ? setOpciones(true) : entrada.current?.click())}
+        disabled={subiendo}
+        aria-haspopup={foto ? "dialog" : undefined}
+        aria-label={foto ? (esPerfil ? "Opciones de tu foto de perfil" : "Opciones de la portada") : "Agregar foto"}
+      >
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={foto} alt="" />
@@ -90,10 +98,43 @@ export function FotoSubible({
         {subiendo && <span className="cargando">Subiendo…</span>}
       </button>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={elegir} />
-      {foto && !subiendo && (
-        <button type="button" className="quitar-foto" onClick={() => setConfirmar(true)}>
-          {esPerfil ? "Eliminar foto de perfil" : "Quitar portada"}
-        </button>
+      {opciones && (
+        <Ventana
+          titulo={esPerfil ? "Tu foto de perfil" : "Foto de portada"}
+          onCerrar={() => setOpciones(false)}
+          acciones={
+            <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={() => setOpciones(false)}>
+              Cancelar
+            </button>
+          }
+        >
+          <ul className="opciones-ventana">
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpciones(false);
+                  entrada.current?.click();
+                }}
+                autoFocus
+              >
+                Cambiar foto
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                className="peligro"
+                onClick={() => {
+                  setOpciones(false);
+                  setConfirmar(true);
+                }}
+              >
+                {esPerfil ? "Eliminar foto de perfil" : "Quitar portada"}
+              </button>
+            </li>
+          </ul>
+        </Ventana>
       )}
       {confirmar && (
         <Ventana

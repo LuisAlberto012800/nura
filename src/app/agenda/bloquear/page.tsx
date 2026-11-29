@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarraBarberia } from "@/components/BarraBarberia";
 import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
@@ -41,6 +42,7 @@ export default async function Bloquear({ searchParams }: { searchParams: Promise
           <p className="aviso aviso-neutro">Primero agrega a alguien a tu equipo.</p>
         )}
       </div>
+      <BarraBarberia activa="agenda" />
     </main>
   );
 }

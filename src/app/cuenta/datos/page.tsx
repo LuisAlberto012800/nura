@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarraBarberia } from "@/components/BarraBarberia";
 import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
@@ -29,6 +30,7 @@ export default async function Datos() {
         </section>
         {data && <FormularioDatos datos={data} />}
       </div>
+      <BarraBarberia activa="cuenta" />
     </main>
   );
 }
