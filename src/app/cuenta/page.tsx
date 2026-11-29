@@ -149,6 +149,15 @@ async function CuentaBarbero({ salonId, nombre, slug }: { salonId: string; nombr
             </Link>
           </li>
           <li>
+            <Link href="/clientes" className="fila-cliente">
+              <span className="servicio-info">
+                <strong>Clientes</strong>
+                <span className="meta">Historial, notas y su tipo de cabello</span>
+              </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
             <Link href="/trabajos" className="fila-cliente">
               <span className="servicio-info">
                 <strong>Portafolio</strong>

@@ -4,17 +4,17 @@ import { Icono, type NombreIcono } from "./Iconos";
 import { MenuEncargado } from "./MenuEncargado";
 import { ChipSupervisor } from "./ChipSupervisor";
 
-type Pestana = "hoy" | "agenda" | "subir" | "clientes" | "cuenta";
+type Pestana = "hoy" | "agenda" | "subir" | "portafolio" | "clientes" | "cuenta";
 
 const LADO_A: { clave: Pestana; texto: string; href: string; icono: NombreIcono }[] = [
   { clave: "hoy", texto: "Hoy", href: "/hoy", icono: "hoy" },
   { clave: "agenda", texto: "Agenda", href: "/agenda", icono: "agenda" },
 ];
-const CLIENTES: (typeof LADO_A)[number] = { clave: "clientes", texto: "Clientes", href: "/clientes", icono: "clientes" };
+const PORTAFOLIO: (typeof LADO_A)[number] = { clave: "portafolio", texto: "Portafolio", href: "/trabajos", icono: "descubrir" };
 const CUENTA: (typeof LADO_A)[number] = { clave: "cuenta", texto: "Cuenta", href: "/cuenta", icono: "cuenta" };
 
-// Barra inferior de la barbería. Al centro, el botón de subir trabajo.
-// El encargado tiene "Menú" con todo lo demás; el barbero, su "Cuenta".
+// Barra inferior de la barbería: Hoy, Agenda, subir trabajo, Portafolio y
+// "Menú" (encargado) o "Cuenta" (barbero). Clientes vive dentro de Menú/Cuenta.
 export async function BarraBarberia({ activa }: { activa: Pestana }) {
   const { salon } = await contextoBarberia();
   const enlace = (p: (typeof LADO_A)[number]) => (
@@ -33,8 +33,12 @@ export async function BarraBarberia({ activa }: { activa: Pestana }) {
           <Icono nombre="mas" tamano={26} grosor={2.4} />
         </span>
       </Link>
-      {enlace(CLIENTES)}
-      {salon.rol === "dueno" ? <MenuEncargado nombre={salon.nombre} slug={salon.slug} activa={activa === "cuenta"} /> : enlace(CUENTA)}
+      {enlace(PORTAFOLIO)}
+      {salon.rol === "dueno" ? (
+        <MenuEncargado nombre={salon.nombre} slug={salon.slug} activa={activa === "cuenta" || activa === "clientes"} />
+      ) : (
+        enlace({ ...CUENTA, clave: activa === "clientes" ? "clientes" : "cuenta" })
+      )}
     </nav>
     </>
   );

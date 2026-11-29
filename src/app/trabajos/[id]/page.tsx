@@ -154,7 +154,7 @@ export default async function DetalleTrabajo({ params, searchParams }: { params:
 
         <BorrarTrabajo id={t.id} accion={borrarTrabajo} />
       </div>
-      <BarraBarberia activa="subir" />
+      <BarraBarberia activa="portafolio" />
     </main>
   );
 }

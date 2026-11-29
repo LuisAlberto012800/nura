@@ -130,7 +130,7 @@ export default async function Portafolio({ searchParams }: { searchParams: Promi
           </div>
         )}
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="portafolio" />
     </main>
   );
 }

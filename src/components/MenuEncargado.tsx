@@ -11,6 +11,14 @@ type Fila = { href: string; texto: string; detalle?: string };
 
 const GRUPOS: { titulo: string; filas: Fila[] }[] = [
   {
+    titulo: "Cuenta",
+    filas: [
+      { href: "/cuenta", texto: "Tu página", detalle: "Publicar, compartir y medalla" },
+      { href: "/cuenta/perfil", texto: "Mi perfil" },
+      { href: "/cuenta/datos", texto: "Datos de tu barbería" },
+    ],
+  },
+  {
     titulo: "Agenda",
     filas: [
       { href: "/agenda", texto: "Agenda" },
@@ -21,7 +29,7 @@ const GRUPOS: { titulo: string; filas: Fila[] }[] = [
   {
     titulo: "Negocio",
     filas: [
-      { href: "/clientes", texto: "Clientes" },
+      { href: "/clientes", texto: "Clientes", detalle: "Historial, notas y su tipo de cabello" },
       { href: "/servicios", texto: "Servicios y precios" },
       { href: "/equipo", texto: "Equipo y horarios" },
       { href: "/cupones", texto: "Cupones" },
@@ -31,14 +39,6 @@ const GRUPOS: { titulo: string; filas: Fila[] }[] = [
   {
     titulo: "Complementos",
     filas: [{ href: "/complementos", texto: "Complementos", detalle: "Insights, bot de WhatsApp, vacantes y chat" }],
-  },
-  {
-    titulo: "Cuenta",
-    filas: [
-      { href: "/cuenta", texto: "Tu página", detalle: "Publicar, compartir y medalla" },
-      { href: "/cuenta/perfil", texto: "Mi perfil" },
-      { href: "/cuenta/datos", texto: "Datos de tu barbería" },
-    ],
   },
 ];
 
