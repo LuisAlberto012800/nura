@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Icono } from "./Iconos";
+import { Ventana } from "./Ventana";
 import { reducirFoto } from "@/lib/imagen";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { SUPABASE_URL } from "@/lib/supabase/config";
@@ -27,6 +28,21 @@ export function FotoSubible({
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, iniciar] = useTransition();
+  const [confirmar, setConfirmar] = useState(false);
+  const [quitando, setQuitando] = useState(false);
+  const esPerfil = forma === "circulo";
+
+  // Quitar la foto: se guarda vacía y el archivo se borra del almacenamiento.
+  const quitar = async () => {
+    setQuitando(true);
+    setError(null);
+    const r = await guardar(null);
+    setQuitando(false);
+    setConfirmar(false);
+    if (r.error) return setError(r.error);
+    setFoto(null);
+    iniciar(() => {});
+  };
   const entrada = useRef<HTMLInputElement>(null);
 
   const elegir = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +90,31 @@ export function FotoSubible({
         {subiendo && <span className="cargando">Subiendo…</span>}
       </button>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={elegir} />
+      {foto && !subiendo && (
+        <button type="button" className="quitar-foto" onClick={() => setConfirmar(true)}>
+          {esPerfil ? "Eliminar foto de perfil" : "Quitar portada"}
+        </button>
+      )}
+      {confirmar && (
+        <Ventana
+          titulo={esPerfil ? "¿Eliminar tu foto de perfil?" : "¿Quitar la portada?"}
+          onCerrar={() => setConfirmar(false)}
+          acciones={
+            <>
+              <button type="button" className="btn btn-peligro" onClick={quitar} disabled={quitando}>
+                {quitando ? "Eliminando…" : esPerfil ? "Sí, eliminar foto" : "Sí, quitar portada"}
+              </button>
+              <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={() => setConfirmar(false)} autoFocus>
+                Cancelar
+              </button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            {esPerfil ? `En tu lugar se mostrará tu inicial${inicial ? ` (${inicial})` : ""}. Puedes subir otra cuando quieras.` : "Tu página se mostrará sin foto de portada. Puedes subir otra cuando quieras."}
+          </p>
+        </Ventana>
+      )}
       {error && <p className="aviso aviso-error" role="alert" style={{ margin: 0 }}>{error}</p>}
     </div>
   );
