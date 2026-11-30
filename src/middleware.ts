@@ -2,9 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigurado } from "@/lib/supabase/config";
 
-const RUTAS_PRIVADAS = ["/hoy", "/alta", "/servicios", "/equipo", "/agenda", "/api/respaldo", "/elegir", "/inicio", "/citas", "/tu", "/clientes", "/subir", "/trabajos", "/cuenta", "/nueva-contrasena", "/negocio", "/bot", "/vacantes", "/empleos", "/mensajes", "/chat", "/chats", "/cupones", "/complementos", "/supervisar"];
+const RUTAS_PRIVADAS = ["/hoy", "/alta", "/servicios", "/equipo", "/agenda", "/api/respaldo", "/elegir", "/citas", "/tu", "/clientes", "/subir", "/trabajos", "/cuenta", "/nueva-contrasena", "/negocio", "/bot", "/vacantes", "/empleos", "/mensajes", "/chat", "/chats", "/cupones", "/complementos", "/supervisar"];
 
 // Mantiene viva la sesión y manda a "Entrar" a quien no tiene cuenta.
+// Descubrir, las barberías y los trabajos se ven sin cuenta.
 export async function middleware(request: NextRequest) {
   if (!supabaseConfigurado) return NextResponse.next();
 
@@ -33,8 +34,10 @@ export async function middleware(request: NextRequest) {
 
   const privada = RUTAS_PRIVADAS.some((r) => request.nextUrl.pathname.startsWith(r));
   if (!user && privada) {
+    // Sin cuenta: a "Entrar", y al terminar regresa a donde iba.
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/entrar";
+    url.search = `?volver=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   return response;

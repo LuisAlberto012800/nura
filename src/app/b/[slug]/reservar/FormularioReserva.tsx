@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Ventana } from "@/components/Ventana";
 import { useFormulario } from "@/lib/useFormulario";
 import { duracionTexto, pesos } from "@/lib/formato";
@@ -26,6 +27,9 @@ export function FormularioReserva({
   ahora,
   servicioInicial,
   estilistaInicial,
+  diaInicial,
+  horaInicial,
+  cuenta,
   fotos,
   colonia,
   cuponInicial,
@@ -40,6 +44,10 @@ export function FormularioReserva({
   ahora: number;
   servicioInicial?: string;
   estilistaInicial?: string;
+  diaInicial?: string;
+  horaInicial?: string;
+  // Sin cuenta se puede elegir todo; al confirmar se pide entrar y se regresa aquí.
+  cuenta: { nombre: string; telefono: string } | null;
   fotos: Record<string, string>;
   colonia: string;
   cuponInicial?: string;
@@ -47,8 +55,9 @@ export function FormularioReserva({
   const { estado, enviar, enviando } = useFormulario<EstadoReserva>(reservarCita, {});
   const [servicioId, setServicioId] = useState(servicios.some((s) => s.id === servicioInicial) ? servicioInicial! : "");
   const [estilistaId, setEstilistaId] = useState(equipo.length === 1 ? equipo[0].id : (equipo.find((e) => e.id === estilistaInicial)?.id ?? ""));
-  const [dia, setDia] = useState("");
-  const [hora, setHora] = useState("");
+  const [dia, setDia] = useState(diaInicial && dias.includes(diaInicial) ? diaInicial : "");
+  const [hora, setHora] = useState(horaInicial && /^\d{2}:\d{2}$/.test(horaInicial) ? horaInicial : "");
+  const router = useRouter();
   const [aviso, setAviso] = useState<string | null>(null);
   const [visto, setVisto] = useState<EstadoReserva | null>(null);
   const servicio = servicios.find((s) => s.id === servicioId);
@@ -108,6 +117,15 @@ export function FormularioReserva({
 
   const mensaje = aviso ?? (estado.error && visto !== estado ? estado.error : null);
   const listo = servicio && estilista && dia && hora;
+
+  // Sin cuenta: guarda lo elegido en el enlace y manda a entrar; al volver, todo sigue igual.
+  const pedirCuenta = (e: React.MouseEvent) => {
+    if (cuenta || !listo) return;
+    e.preventDefault();
+    const q = new URLSearchParams({ servicio: servicioId, e: estilistaId, dia, hora });
+    if (cupon) q.set("cupon", cupon.codigo);
+    router.push(`/entrar?volver=${encodeURIComponent(`/b/${slug}/reservar?${q}`)}`);
+  };
 
   return (
     <form onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -272,24 +290,24 @@ export function FormularioReserva({
         </section>
       )}
 
-      {listo && (
+      {listo && cuenta && (
         <section className="tarjeta" aria-labelledby="paso-tu">
           <h2 id="paso-tu" className="etiqueta">Tus datos</h2>
           <label className="campo">
             <span>Nombre</span>
-            <input name="nombre" autoComplete="name" required />
+            <input name="nombre" autoComplete="name" defaultValue={cuenta.nombre} required />
           </label>
           <label className="campo">
             <span>Celular</span>
-            <input name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="33 1234 5678" required />
-            <small>Para confirmarte por WhatsApp. No necesitas cuenta.</small>
+            <input name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="33 1234 5678" defaultValue={cuenta.telefono} required />
+            <small>Para que la barbería te confirme por WhatsApp.</small>
           </label>
         </section>
       )}
 
       <div className="accion-fija">
-        <button className="btn" type="submit" disabled={!listo || enviando}>
-          {enviando ? "Apartando…" : listo ? `Confirmar · ${fechaLarga(dia).split(",")[0].toLowerCase()} ${Number(dia.slice(8))}, ${hora}` : !servicio || eligiendo ? "Elige un servicio" : !estilista ? "Elige con quién" : "Elige una hora"}
+        <button className="btn" type="submit" disabled={!listo || enviando} onClick={pedirCuenta}>
+          {enviando ? "Apartando…" : listo ? `${cuenta ? "Confirmar" : "Continuar"} · ${fechaLarga(dia).split(",")[0].toLowerCase()} ${Number(dia.slice(8))}, ${hora}` : !servicio || eligiendo ? "Elige un servicio" : !estilista ? "Elige con quién" : "Elige una hora"}
         </button>
       </div>
 

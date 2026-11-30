@@ -52,3 +52,18 @@ export async function guardarPortada(url: string | null): Promise<{ error?: stri
   revalidatePath("/", "layout");
   return {};
 }
+
+// Ubicación de la barbería en el mapa, tomada del teléfono estando en el local.
+// Sirve para mostrar sus trabajos a quien busca cerca.
+export async function guardarUbicacion(lat: number | null, lng: number | null): Promise<{ error?: string }> {
+  const valida = lat === null || (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng as number) <= 180);
+  if (!valida || (lat === null) !== (lng === null)) return { error: "No pudimos leer la ubicación. Intenta de nuevo." };
+  const { supabase, salon } = await contextoEncargado();
+  const { error } = await supabase
+    .from("salones")
+    .update({ lat: lat === null ? null : Math.round(lat * 1e5) / 1e5, lng: lng === null ? null : Math.round((lng as number) * 1e5) / 1e5 })
+    .eq("id", salon.id);
+  if (error) return { error: "No pudimos guardar la ubicación. Pide al equipo de Nura que corra la actualización 0008." };
+  revalidatePath("/", "layout");
+  return {};
+}

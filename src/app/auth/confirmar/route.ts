@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { COOKIE_RECUPERAR, COOKIE_ROL, esRol } from "@/lib/rol";
+import { limpiarVolver } from "@/lib/volver";
 
 // Aquí regresa la persona después de confirmar su correo o de entrar con
 // Google o Facebook. Si eligió un rol al registrarse, se guarda en su cuenta.
@@ -29,5 +30,7 @@ export async function GET(request: NextRequest) {
     almacen.delete(COOKIE_RECUPERAR);
     return NextResponse.redirect(`${origin}/nueva-contrasena`);
   }
-  return NextResponse.redirect(`${origin}/`);
+  // Si venía de algo a medias (por ejemplo, una reserva), regresa ahí.
+  const volver = limpiarVolver(searchParams.get("volver"));
+  return NextResponse.redirect(`${origin}${volver ?? "/"}`);
 }

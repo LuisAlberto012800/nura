@@ -58,7 +58,7 @@ async function saludar(m: Entrante) {
     return enviarTexto(m.de, "Hola, soy el asistente de reservas de Nura. Para reservar, abre el botón de WhatsApp que está en la página de tu barbería.");
   }
   if (!conBot(salon)) {
-    return enviarTexto(m.de, `${salon.nombre} todavía no reserva por WhatsApp. Puedes reservar aquí, sin cuenta: ${base()}/b/${salon.slug}`);
+    return enviarTexto(m.de, `${salon.nombre} todavía no reserva por WhatsApp. Puedes reservar aquí: ${base()}/b/${salon.slug}`);
   }
   const { data: servicios } = await db().from("servicios").select("id, nombre, duracion_min, precio").eq("salon_id", salon.id).eq("activo", true).order("orden").order("creado_en").limit(10);
   if (!servicios?.length) return enviarTexto(m.de, `${salon.nombre} todavía no tiene servicios en línea. Escríbeles directo.`);

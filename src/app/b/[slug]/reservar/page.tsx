@@ -6,6 +6,7 @@ import { salonPorSlug } from "@/lib/publico";
 import { aInstante, hoyLocal, minutosAhora, sumarDias } from "@/lib/tiempo";
 import type { Ocupado, Turno } from "@/lib/disponibilidad";
 import { FormularioReserva } from "./FormularioReserva";
+import { sesionActual } from "@/lib/sesion";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reservar · Nura" };
@@ -16,8 +17,10 @@ export default async function Reservar({ params, searchParams }: { params: Promi
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { slug } = await params;
   const sp = await searchParams;
-  const { supabase, salon } = await salonPorSlug(slug);
+  const [{ supabase, salon }, { user }] = await Promise.all([salonPorSlug(slug), sesionActual()]);
   if (!salon) notFound();
+  const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
+  const cuenta = user ? { nombre: meta.full_name || meta.name || meta.nombre || "", telefono: meta.telefono || "" } : null;
 
   const hoy = hoyLocal();
   const dias = Array.from({ length: DIAS }, (_, i) => sumarDias(hoy, i));
@@ -55,6 +58,9 @@ export default async function Reservar({ params, searchParams }: { params: Promi
             fotos={fotos}
             colonia={salon.colonia}
             cuponInicial={sp.cupon}
+            diaInicial={sp.dia}
+            horaInicial={sp.hora}
+            cuenta={cuenta}
           />
         )}
       </div>

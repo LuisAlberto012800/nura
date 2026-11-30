@@ -35,6 +35,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0005_bot_whatsapp.sql` | La fecha hasta la que cada barbería tiene pagado el bot de WhatsApp |
 | `0006_vacantes_y_chat.sql` | Vacantes de trabajo (solo para barberos) y chat en vivo con horario, como complementos |
 | `0007_cupones.sql` | Cuponera: descuentos por servicio en porcentaje o en pesos, y la reserva que los aplica |
+| `0008_ubicacion_y_mis_reservas.sql` | Ubicación de cada barbería (para mostrar lo más cerca) y "Reservas" del usuario con sus citas |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 
@@ -236,3 +237,11 @@ Te deja ver la app como encargado, como barbero del equipo o como usuario, y rev
 4. Entra a Nura con ese correo. Abajo a la izquierda verás "Viendo como Encargado · cambiar"; tócalo o abre `/supervisar`.
 
 No da permisos extra: solo ves los datos de tu propia barbería, igual que siempre. Cualquier otra cuenta que abra `/supervisar` ve "no encontrado".
+
+## Ver sin cuenta, entrar al reservar
+
+Quien elige "Busco quién me atienda" entra directo a Descubrir, sin cuenta. La primera vez, Nura le pregunta si quiere usar su ubicación para ver primero lo más cerca; la ubicación solo se guarda en su teléfono. La cuenta se pide hasta que toca "Continuar" en la reserva, y al entrar regresa con su día y hora ya elegidos. Su cita aparece en **Reservas**.
+
+Para que una barbería salga por cercanía, su encargado entra a **Menú, Datos de tu barbería** y toca **Usar mi ubicación actual** estando en el local. Necesita la migración `0008`.
+
+Las reservas por el bot de WhatsApp siguen sin pedir cuenta.

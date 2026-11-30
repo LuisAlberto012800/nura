@@ -6,22 +6,25 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { FormularioEntrar } from "@/app/entrar/FormularioEntrar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { esRol } from "@/lib/rol";
+import { limpiarVolver } from "@/lib/volver";
 
 export const metadata = { title: "Crear cuenta · Nura" };
 export const dynamic = "force-dynamic";
 
 export default async function RegistroCuenta({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!supabaseConfigurado) return <SinConfigurar />;
-  const { rol } = await searchParams;
+  const sp = await searchParams;
+  const rol = sp.rol;
   if (!esRol(rol)) redirect("/registro");
+  const volver = limpiarVolver(sp.volver);
 
   const profesional = rol === "profesional";
   return (
     <main className="pantalla">
       <div className="contenido" style={{ gap: 22 }}>
-        <Link href="/registro" className="volver">
+        <Link href={volver ?? "/"} className="volver">
           <Icono nombre="atras" tamano={18} />
-          Cambiar
+          {volver ? "Regresar" : "Inicio"}
         </Link>
         <div>
           <span className="etiqueta">{profesional ? "Estilista o barbero" : "Busco quién me atienda"}</span>
@@ -30,10 +33,10 @@ export default async function RegistroCuenta({ searchParams }: { searchParams: P
           </h1>
           <p className="subtitulo">Crea tu cuenta para empezar.</p>
         </div>
-        <BotonesProveedor rol={rol} />
-        <FormularioEntrar modo="crear" rol={rol} />
+        <BotonesProveedor rol={rol} volver={volver} />
+        <FormularioEntrar modo="crear" rol={rol} volver={volver} />
         <p className="meta" style={{ textAlign: "center" }}>
-          ¿Ya tienes cuenta? <Link href="/entrar">Inicia sesión</Link>
+          ¿Ya tienes cuenta? <Link href={volver ? `/entrar?volver=${encodeURIComponent(volver)}` : "/entrar"}>Inicia sesión</Link>
         </p>
       </div>
     </main>

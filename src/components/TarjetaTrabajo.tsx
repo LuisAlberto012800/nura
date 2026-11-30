@@ -15,6 +15,7 @@ export type DatosTarjeta = {
   estilista: { nombre: string } | null;
   salonNombre?: string;
   nivel: number;
+  distancia?: string;
 };
 
 // Tarjeta de un trabajo en el mosaico: foto, quién, qué, cabello, colonia y precio exacto.
@@ -36,7 +37,7 @@ export function TarjetaTrabajo({ t, alto, conSalon = true }: { t: DatosTarjeta; 
         )}
         <strong>{t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria)}</strong>
         <span className="meta">
-          {textoCabello(t.tipo_cabello)} · {t.colonia}
+          {textoCabello(t.tipo_cabello)} · {t.distancia ?? t.colonia}
         </span>
         {(t.servicio || t.nivel > 0) && (
           <span className="pie">

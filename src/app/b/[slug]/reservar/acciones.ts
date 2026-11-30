@@ -49,6 +49,11 @@ export async function reservarCita(_: EstadoReserva, form: FormData): Promise<Es
   if (!telefono) return { error: ERRORES.telefono_invalido };
 
   const supabase = await crearClienteServidor();
+  // Reservar pide cuenta: así la cita aparece en "Reservas" de quien reservó.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Entra a tu cuenta para apartar la cita." };
   // Precio con cupón para mostrarlo en la confirmación (la reserva lo vuelve a revisar).
   const conCupon = cupon ? await revisarCupon(salonId, servicioId, cupon) : null;
   if (conCupon && "error" in conCupon) return { error: ERRORES.cupon_invalido };
@@ -65,6 +70,10 @@ export async function reservarCita(_: EstadoReserva, form: FormData): Promise<Es
   if (error) {
     const clave = Object.keys(ERRORES).find((k) => error.message.includes(k));
     return { error: clave ? ERRORES[clave] : "No pudimos apartar tu cita. Intenta de nuevo." };
+  }
+  // Se recuerda su nombre y celular para la próxima reserva.
+  if (user.user_metadata?.telefono !== telefono || !user.user_metadata?.nombre) {
+    await supabase.auth.updateUser({ data: { telefono, nombre: user.user_metadata?.nombre || nombre } });
   }
   const q = new URLSearchParams({ s: servicioId, e: estilistaId, d: dia, h: hora, n: nombre.split(" ")[0] });
   if (conCupon) {

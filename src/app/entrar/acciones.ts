@@ -4,6 +4,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { COOKIE_ROL, PROVEEDORES, destinoDe, esRol, type Proveedor } from "@/lib/rol";
+import { limpiarVolver } from "@/lib/volver";
+
+// Dirección de regreso después de confirmar el correo o de entrar con Google/Facebook.
+const regreso = (origen: string, volver: string | null) => `${origen}/auth/confirmar${volver ? `?volver=${encodeURIComponent(volver)}` : ""}`;
 
 export type EstadoEntrar = { error?: string; aviso?: string };
 
@@ -18,6 +22,7 @@ export async function entrarOCrear(_: EstadoEntrar, form: FormData): Promise<Est
   const contrasena = String(form.get("contrasena") ?? "");
   const modo = String(form.get("modo") ?? "entrar");
   const rol = String(form.get("rol") ?? "");
+  const volver = limpiarVolver(form.get("volver"));
 
   if (!correo.includes("@")) return { error: "Escribe un correo válido." };
   if (contrasena.length < 8) return { error: "La contraseña necesita al menos 8 caracteres." };
@@ -29,7 +34,7 @@ export async function entrarOCrear(_: EstadoEntrar, form: FormData): Promise<Est
     const { data, error } = await supabase.auth.signUp({
       email: correo,
       password: contrasena,
-      options: { emailRedirectTo: `${await origen()}/auth/confirmar`, data: { rol } },
+      options: { emailRedirectTo: regreso(await origen(), volver), data: { rol } },
     });
     if (error) {
       if (/registered|already/i.test(error.message)) return { error: "Ese correo ya tiene cuenta. Inicia sesión con tu contraseña." };
@@ -38,7 +43,7 @@ export async function entrarOCrear(_: EstadoEntrar, form: FormData): Promise<Est
     if (!data.session || !data.user) {
       return { aviso: `Te mandamos un correo a ${correo}. Ábrelo y toca el enlace para confirmar tu cuenta.` };
     }
-    redirect(await destinoDe(supabase, data.user));
+    redirect(volver ?? (await destinoDe(supabase, data.user)));
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({ email: correo, password: contrasena });
@@ -46,7 +51,7 @@ export async function entrarOCrear(_: EstadoEntrar, form: FormData): Promise<Est
     if (error && /confirm/i.test(error.message)) return { error: "Primero confirma tu correo con el enlace que te mandamos." };
     return { error: "El correo o la contraseña no coinciden." };
   }
-  redirect(await destinoDe(supabase, data.user));
+  redirect(volver ?? (await destinoDe(supabase, data.user)));
 }
 
 // Google o Facebook. El rol elegido se recuerda en una cookie mientras la
@@ -54,6 +59,7 @@ export async function entrarOCrear(_: EstadoEntrar, form: FormData): Promise<Est
 export async function entrarConProveedor(form: FormData) {
   const proveedor = String(form.get("proveedor") ?? "") as Proveedor;
   const rol = String(form.get("rol") ?? "");
+  const volver = limpiarVolver(form.get("volver"));
   if (!PROVEEDORES.includes(proveedor)) redirect("/entrar");
 
   if (esRol(rol)) {
@@ -62,7 +68,7 @@ export async function entrarConProveedor(form: FormData) {
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: proveedor,
-    options: { redirectTo: `${await origen()}/auth/confirmar` },
+    options: { redirectTo: regreso(await origen(), volver) },
   });
   if (error || !data.url) redirect("/entrar?aviso=proveedor");
   redirect(data.url);

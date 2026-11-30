@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { BarraClienta } from "@/components/BarraClienta";
 import { Espejo, Logo } from "@/components/Logo";
 import { Icono } from "@/components/Iconos";
@@ -9,6 +9,8 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { CATEGORIAS } from "@/lib/formato";
 import { TarjetaTrabajo } from "@/components/TarjetaTrabajo";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
+import { COOKIE_CERCA, km, leerCerca, textoDistancia } from "@/lib/distancia";
+import { PedirUbicacion } from "@/components/PedirUbicacion";
 
 export const metadata = { title: "Descubrir · Nura" };
 export const dynamic = "force-dynamic";
@@ -22,6 +24,8 @@ const CABELLOS = [
 
 type Trabajo = {
   id: string;
+  salon_id: string;
+  distanciaKm?: number;
   titulo: string | null;
   foto_despues: string;
   foto_antes: string | null;
@@ -44,31 +48,46 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/");
+  // Se ve sin cuenta: la cuenta solo se pide al reservar.
+  const cerca = leerCerca((await cookies()).get(COOKIE_CERCA)?.value);
 
   // El tipo de cabello guardado en "Tú" es el filtro por defecto.
-  const guardado = user.user_metadata?.cabello as string | undefined;
+  const guardado = user?.user_metadata?.cabello as string | undefined;
   const cabello = sp.cabello === "todos" ? undefined : (sp.cabello ?? guardado);
   const servicio = CATEGORIAS.some((c) => c.valor === sp.servicio) ? sp.servicio : undefined;
   const q = (sp.q ?? "").trim().slice(0, 60);
 
   let consulta = supabase
     .from("trabajos")
-    .select("id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(nombre)")
+    .select("id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(nombre)")
     .eq("publicado", true)
     .order("creado_en", { ascending: false })
-    .limit(q ? 150 : 40);
+    .limit(q || cerca ? 150 : 40);
   if (cabello && CABELLOS.some((c) => c.valor === cabello)) consulta = consulta.eq("tipo_cabello", cabello);
   if (servicio) consulta = consulta.eq("categoria", servicio);
-  const { data } = await consulta;
+  const [{ data }, { data: dUbicaciones }] = await Promise.all([
+    consulta,
+    // Ubicación de las barberías (si aún no corre la migración 0008, simplemente no hay distancias).
+    cerca ? supabase.from("salones").select("id, lat, lng").not("lat", "is", null) : Promise.resolve({ data: null }),
+  ]);
+  const ubicaciones = new Map(((dUbicaciones ?? []) as { id: string; lat: number; lng: number }[]).map((u) => [u.id, u]));
   // Búsqueda por texto: servicio, título, quién lo hizo, barbería o colonia.
   const sinAcentos = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const palabras = sinAcentos(q).split(/\s+/).filter(Boolean);
-  const trabajos = ((data ?? []) as unknown as Trabajo[]).filter((t) => {
+  const trabajos: Trabajo[] = ((data ?? []) as unknown as Trabajo[]).filter((t) => {
     if (!palabras.length) return true;
     const texto = sinAcentos([t.titulo, t.servicio?.nombre, t.categoria, t.tipo_cabello, t.estilista?.nombre, t.salon?.nombre, t.colonia].filter(Boolean).join(" "));
     return palabras.every((p) => texto.includes(p));
-  }).slice(0, 40);
+  });
+  // Con ubicación: primero lo más cerca; las barberías sin ubicación van después.
+  if (cerca) {
+    for (const t of trabajos) {
+      const u = ubicaciones.get(t.salon_id);
+      if (u) t.distanciaKm = km(cerca, u);
+    }
+    trabajos.sort((a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity));
+  }
+  trabajos.splice(40);
 
   const columnas: Trabajo[][] = [[], []];
   const alturas = [0, 0];
@@ -92,10 +111,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
       <div className="contenido" style={{ gap: 14 }}>
         <div className="fila-separada">
           <Logo alto={30} />
-          <span className="ubicacion">
-            <Icono nombre="ubicacion" tamano={16} />
-            Guadalajara
-          </span>
+          <PedirUbicacion activa={!!cerca} />
         </div>
 
         <form className="busqueda" role="search" action="/inicio">
@@ -142,7 +158,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
                   <TarjetaTrabajo
                     key={t.id}
                     alto={ALTOS[(i * 2 + c) % ALTOS.length]}
-                    t={{ ...t, salonNombre: t.salon?.nombre, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
+                    t={{ ...t, salonNombre: t.salon?.nombre, distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
                   />
                 ))}
               </div>

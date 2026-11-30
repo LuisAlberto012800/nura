@@ -56,7 +56,7 @@ export default async function Cuenta() {
             <input type="hidden" name="publicar" value={salon.publicado ? "no" : "si"} />
             <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <strong id="tu-pagina">{salon.publicado ? "Tu página está publicada" : "Tu página está oculta"}</strong>
-              <span className="meta">{salon.publicado ? "Te encuentran en Descubrir y reservan sin cuenta." : falta ?? "Publícala para recibir reservas."}</span>
+              <span className="meta">{salon.publicado ? "Te encuentran en Descubrir y reservan en línea." : falta ?? "Publícala para recibir reservas."}</span>
             </span>
             <button
               type="submit"

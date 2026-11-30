@@ -335,7 +335,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
         {puedeReservar && (
           <div className="accion-fija">
             <span className="precio-barra">
-              <span>{atiendenHoy > 0 ? "Hoy hay horarios" : "Reserva sin cuenta"}</span>
+              <span>{atiendenHoy > 0 ? "Hoy hay horarios" : "Reserva en línea"}</span>
               <strong style={{ fontSize: 15 }}>{servicios.length} {servicios.length === 1 ? "servicio" : "servicios"}</strong>
             </span>
             <Link className="btn" href={`/b/${slug}/reservar`}>

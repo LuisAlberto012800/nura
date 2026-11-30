@@ -6,13 +6,14 @@ import type { Rol } from "@/lib/rol";
 import { entrarOCrear, type EstadoEntrar } from "./acciones";
 
 // Correo y contraseña. modo "crear" registra con el rol elegido; "entrar" inicia sesión.
-export function FormularioEntrar({ modo, rol }: { modo: "entrar" | "crear"; rol?: Rol }) {
+export function FormularioEntrar({ modo, rol, volver }: { modo: "entrar" | "crear"; rol?: Rol; volver?: string | null }) {
   const { estado, enviar, enviando } = useFormulario<EstadoEntrar>(entrarOCrear, {});
 
   return (
     <form onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <input type="hidden" name="modo" value={modo} />
       {rol && <input type="hidden" name="rol" value={rol} />}
+      {volver && <input type="hidden" name="volver" value={volver} />}
       <label className="campo">
         <span>Correo</span>
         <input id="correo" name="correo" type="email" autoComplete="email" inputMode="email" required />

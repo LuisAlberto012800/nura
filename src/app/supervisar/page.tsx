@@ -35,6 +35,7 @@ export default async function Supervisar() {
     ["0005 · bot de WhatsApp", sinError(supabase.from("salones").select("bot_hasta").limit(1))],
     ["0006 · vacantes y chat", sinError(supabase.from("vacantes").select("id", { head: true, count: "exact" }))],
     ["0007 · cupones", sinError(supabase.from("cupones").select("id", { head: true, count: "exact" }))],
+    ["0008 · ubicación y mis reservas", sinError(supabase.from("salones").select("lat").limit(1))],
   ].map(async ([nombre, ok]) => [nombre as string, await ok] as const));
 
   // Solo se revisa si cada dato existe; nunca se muestra su valor.
@@ -71,7 +72,7 @@ export default async function Supervisar() {
 
         {salon && (
           <section className="tarjeta" aria-labelledby="publica">
-            <h2 id="publica" className="etiqueta">Sin cuenta</h2>
+            <h2 id="publica" className="etiqueta">Como la ve cualquiera</h2>
             <p className="meta" style={{ margin: 0 }}>
               Así ve {salon.nombre} cualquier persona que abre tu enlace. {salon.publicado ? "" : "Tu página está oculta: publícala en Menú, Tu página."}
             </p>

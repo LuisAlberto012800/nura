@@ -7,6 +7,7 @@ import { contextoEncargado } from "@/lib/sesion";
 import { FormularioDatos } from "./FormularioDatos";
 import { FotoSubible } from "@/components/FotoSubible";
 import { guardarPortada } from "../acciones";
+import { UbicacionSalon } from "./UbicacionSalon";
 
 export const metadata = { title: "Datos de tu barbería · Nura" };
 export const dynamic = "force-dynamic";
@@ -14,7 +15,11 @@ export const dynamic = "force-dynamic";
 export default async function Datos() {
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { supabase, salon } = await contextoEncargado();
-  const { data } = await supabase.from("salones").select("nombre, colonia, direccion, whatsapp, descripcion, portada_url").eq("id", salon.id).single();
+  const [{ data }, { data: ubicacion }] = await Promise.all([
+    supabase.from("salones").select("nombre, colonia, direccion, whatsapp, descripcion, portada_url").eq("id", salon.id).single(),
+    // Aparte, para que la pantalla funcione aunque falte la migración 0008.
+    supabase.from("salones").select("lat").eq("id", salon.id).maybeSingle(),
+  ]);
   return (
     <main className="pantalla">
       <div className="contenido">
@@ -29,6 +34,7 @@ export default async function Datos() {
           <span className="meta">La primera imagen de tu página. Una foto de tu local o de tu equipo trabajando.</span>
         </section>
         {data && <FormularioDatos datos={data} />}
+        <UbicacionSalon guardada={ubicacion?.lat != null} />
       </div>
       <BarraBarberia activa="cuenta" />
     </main>

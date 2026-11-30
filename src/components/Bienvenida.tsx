@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { BotonBuscar } from "./BotonBuscar";
 
 export type FotoMosaico = { url: string; alt: string };
 
@@ -34,9 +35,7 @@ export function Bienvenida({ fotos }: { fotos: FotoMosaico[] }) {
         <h1>Mira el trabajo de quien está cerca.</h1>
         <p>Fotos reales, precio exacto y quién lo hizo. Antes de sentarte.</p>
         <div className="bienvenida-botones">
-          <Link href="/registro/cuenta?rol=cliente" className="btn">
-            Busco quién me atienda
-          </Link>
+          <BotonBuscar />
           <Link href="/registro/cuenta?rol=profesional" className="btn btn-oscuro">
             Soy estilista o barbero
           </Link>

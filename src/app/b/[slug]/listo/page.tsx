@@ -106,8 +106,8 @@ export default async function Listo({ params, searchParams }: { params: Promise<
         )}
 
         <div className="accion-fija">
-          <Link className="btn" href={`/b/${slug}`}>
-            Volver a {salon.nombre}
+          <Link className="btn" href="/citas">
+            Ver mis reservas
           </Link>
         </div>
       </div>

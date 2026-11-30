@@ -23,7 +23,7 @@ function Marca({ proveedor }: { proveedor: Proveedor }) {
 }
 
 // Botones de Google y Facebook. Solo aparecen los que ya están encendidos.
-export function BotonesProveedor({ rol }: { rol?: Rol }) {
+export function BotonesProveedor({ rol, volver }: { rol?: Rol; volver?: string | null }) {
   if (PROVEEDORES.length === 0) return null;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -31,6 +31,7 @@ export function BotonesProveedor({ rol }: { rol?: Rol }) {
         <form key={p} action={entrarConProveedor}>
           <input type="hidden" name="proveedor" value={p} />
           {rol && <input type="hidden" name="rol" value={rol} />}
+          {volver && <input type="hidden" name="volver" value={volver} />}
           <button type="submit" className="btn btn-proveedor">
             <Marca proveedor={p} />
             {TEXTO[p]}
