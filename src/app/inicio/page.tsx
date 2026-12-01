@@ -65,10 +65,16 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     .limit(q || cerca ? 150 : 40);
   if (cabello && CABELLOS.some((c) => c.valor === cabello)) consulta = consulta.eq("tipo_cabello", cabello);
   if (servicio) consulta = consulta.eq("categoria", servicio);
-  const [{ data }, { data: dUbicaciones }] = await Promise.all([
+  const buscaNombres = q.length >= 2;
+  const [{ data }, { data: dUbicaciones }, { data: dSalones }, { data: dBarberos }] = await Promise.all([
     consulta,
     // Ubicación de las barberías (si aún no corre la migración 0008, simplemente no hay distancias).
     cerca ? supabase.from("salones").select("id, lat, lng").not("lat", "is", null) : Promise.resolve({ data: null }),
+    // Con búsqueda: también barberías y barberos por su nombre (solo los publicados).
+    buscaNombres ? supabase.from("salones").select("id, nombre, slug, colonia, portada_url").eq("publicado", true).limit(300) : Promise.resolve({ data: null }),
+    buscaNombres
+      ? supabase.from("estilistas").select("id, nombre, foto_url, salon_id, salon:salones(nombre, slug, colonia)").eq("activo", true).limit(500)
+      : Promise.resolve({ data: null }),
   ]);
   const ubicaciones = new Map(((dUbicaciones ?? []) as { id: string; lat: number; lng: number }[]).map((u) => [u.id, u]));
   // Búsqueda por texto: servicio, título, quién lo hizo, barbería o colonia.
@@ -88,6 +94,26 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     trabajos.sort((a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity));
   }
   trabajos.splice(40);
+
+  // Barberías y barberos cuyo nombre coincide (sin importar acentos ni mayúsculas).
+  const coincide = (nombre: string) => palabras.length > 0 && palabras.every((p) => sinAcentos(nombre).includes(p));
+  const distanciaDe = (salonId: string) => {
+    const u = cerca ? ubicaciones.get(salonId) : undefined;
+    return u && cerca ? km(cerca, u) : undefined;
+  };
+  const porCercania = <T extends { salonId: string }>(lista: T[]) =>
+    cerca ? lista.sort((a, b) => (distanciaDe(a.salonId) ?? Infinity) - (distanciaDe(b.salonId) ?? Infinity)) : lista;
+  const salones = porCercania(
+    ((dSalones ?? []) as { id: string; nombre: string; slug: string; colonia: string; portada_url: string | null }[])
+      .filter((x) => coincide(x.nombre))
+      .map((x) => ({ ...x, salonId: x.id })),
+  ).slice(0, 6);
+  const barberos = porCercania(
+    ((dBarberos ?? []) as unknown as { id: string; nombre: string; foto_url: string | null; salon_id: string; salon: { nombre: string; slug: string; colonia: string } | null }[])
+      .filter((x) => x.salon && coincide(x.nombre))
+      .map((x) => ({ ...x, salonId: x.salon_id })),
+  ).slice(0, 6);
+  const hayPerfiles = salones.length + barberos.length > 0;
 
   const columnas: Trabajo[][] = [[], []];
   const alturas = [0, 0];
@@ -116,7 +142,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
         <form className="busqueda" role="search" action="/inicio">
           <Icono nombre="buscar" tamano={18} />
-          <input name="q" defaultValue={q} placeholder="Balayage, fade, rizos…" aria-label="Buscar trabajos" autoComplete="off" enterKeyHint="search" />
+          <input name="q" defaultValue={q} placeholder="Barbería, barbero, fade, rizos…" aria-label="Buscar barberías, barberos o trabajos" autoComplete="off" enterKeyHint="search" />
           {sp.cabello && <input type="hidden" name="cabello" value={sp.cabello} />}
           {servicio && <input type="hidden" name="servicio" value={servicio} />}
           {q && (
@@ -143,6 +169,59 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           ))}
         </nav>
 
+        {hayPerfiles && (
+          <section aria-label="Barberías y barberos" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <ul className="lista-seguidos">
+              {salones.map((x) => {
+                const d = distanciaDe(x.id);
+                return (
+                  <li key={x.id}>
+                    <Link href={`/b/${x.slug}`} className="seguido-enlace">
+                      {x.portada_url ? (
+                        <span className="avatar-foto cuadrada" style={{ width: 52, height: 52 }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={x.portada_url} alt="" />
+                        </span>
+                      ) : (
+                        <span className="avatar avatar-sm cuadrada" style={{ width: 52, height: 52 }}>
+                          <Espejo tamano={24} />
+                        </span>
+                      )}
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <strong>{x.nombre}</strong>
+                        <span className="meta">Barbería · {x.colonia}{d != null ? ` · ${textoDistancia(d)}` : ""}</span>
+                      </span>
+                      <Icono nombre="siguiente" tamano={16} />
+                    </Link>
+                  </li>
+                );
+              })}
+              {barberos.map((x) => {
+                const d = distanciaDe(x.salon_id);
+                return (
+                  <li key={x.id}>
+                    <Link href={`/b/${x.salon!.slug}/e/${x.id}`} className="seguido-enlace">
+                      {x.foto_url ? (
+                        <span className="avatar-foto" style={{ width: 52, height: 52 }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={x.foto_url} alt="" />
+                        </span>
+                      ) : (
+                        <span className="avatar avatar-sm" style={{ width: 52, height: 52 }}>{x.nombre.charAt(0).toUpperCase()}</span>
+                      )}
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <strong>{x.nombre}</strong>
+                        <span className="meta">Barbero en {x.salon!.nombre}{d != null ? ` · ${textoDistancia(d)}` : ""}</span>
+                      </span>
+                      <Icono nombre="siguiente" tamano={16} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         <div className="fila-separada" style={{ alignItems: "baseline" }}>
           <h1 className="titulo" style={{ fontSize: 24 }}>
             {q ? `${trabajos.length} ${trabajos.length === 1 ? "trabajo" : "trabajos"}` : "Cerca de ti"}
@@ -150,7 +229,9 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           <span className="meta">{q ? `para “${q}”` : textoCabello ? `para cabello ${textoCabello.toLowerCase()}` : "todos los tipos de cabello"}</span>
         </div>
 
-        {trabajos.length > 0 ? (
+        {trabajos.length === 0 && hayPerfiles ? (
+          <p className="meta" style={{ margin: 0 }}>Todavía no hay trabajos publicados con “{q}”. Abre su perfil para ver todo lo que tiene.</p>
+        ) : trabajos.length > 0 ? (
           <div className="feed">
             {columnas.map((col, c) => (
               <div key={c} className="feed-col">
