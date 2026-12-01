@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { seguidoresDe } from "@/lib/social";
 import { BarraBarberia } from "@/components/BarraBarberia";
 import { BotonCopiar } from "@/components/BotonCopiar";
 import { Icono } from "@/components/Iconos";
@@ -28,6 +29,7 @@ export default async function Cuenta() {
   ]);
   const nivel = verif ? medallaSalon(verif, confirmados ?? 0) : 0;
   const enlace = `${await urlBase()}/b/${salon.slug}`;
+  const social = await seguidoresDe(supabase, salon.id, null);
   const puedePublicar = (servicios ?? 0) > 0 && (horarios ?? 0) > 0;
   const falta = !servicios ? "Agrega al menos un servicio para publicar." : !horarios ? "Pon el horario de tu equipo para publicar." : null;
 
@@ -48,7 +50,15 @@ export default async function Cuenta() {
       <div className="contenido">
         <div>
           <h1 className="titulo">{salon.nombre}</h1>
-          <p className="subtitulo">{salon.colonia}</p>
+          <p className="subtitulo">
+            {salon.colonia}
+            {social.disponible && (
+              <>
+                {" · "}
+                <strong style={{ color: "var(--tinta-900)" }}>{social.total("salon")}</strong> {social.total("salon") === 1 ? "seguidor" : "seguidores"}
+              </>
+            )}
+          </p>
         </div>
 
         <section className="tarjeta" aria-labelledby="tu-pagina">
@@ -122,9 +132,10 @@ export default async function Cuenta() {
 async function CuentaBarbero({ salonId, nombre, slug }: { salonId: string; nombre: string; slug: string }) {
   const { supabase, user } = await contextoBarberia();
   const { data: yo } = await supabase.from("estilistas").select("id, nombre, foto_url").eq("salon_id", salonId).eq("usuario_id", user.id).maybeSingle();
-  const { count: trabajos } = yo
-    ? await supabase.from("trabajos").select("id", { count: "exact", head: true }).eq("salon_id", salonId).eq("estilista_id", yo.id)
-    : { count: 0 };
+  const [{ count: trabajos }, social] = await Promise.all([
+    yo ? supabase.from("trabajos").select("id", { count: "exact", head: true }).eq("salon_id", salonId).eq("estilista_id", yo.id) : Promise.resolve({ count: 0 }),
+    seguidoresDe(supabase, salonId, null),
+  ]);
   return (
     <main className="pantalla">
       <div className="contenido">
@@ -135,7 +146,10 @@ async function CuentaBarbero({ salonId, nombre, slug }: { salonId: string; nombr
           </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="titulo" style={{ fontSize: 24 }}>{yo?.nombre ?? "Tu cuenta"}</h1>
-            <p className="subtitulo" style={{ margin: 0 }}>Barbero en {nombre}</p>
+            <p className="subtitulo" style={{ margin: 0 }}>
+              Barbero en {nombre}
+              {social.disponible && yo && ` · ${social.total(yo.id)} ${social.total(yo.id) === 1 ? "seguidor" : "seguidores"}`}
+            </p>
           </div>
         </div>
         <ul className="lista-servicios">

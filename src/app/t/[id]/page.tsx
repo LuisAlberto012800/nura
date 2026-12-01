@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Espejo } from "@/components/Logo";
 import { Medalla } from "@/components/Medalla";
 import { Regresar } from "@/components/Regresar";
+import { BotonGuardar } from "@/components/BotonGuardar";
+import { sesionActual } from "@/lib/sesion";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { Verificado } from "@/components/Encabezado";
 import { supabaseConfigurado } from "@/lib/supabase/config";
@@ -15,6 +17,7 @@ export const dynamic = "force-dynamic";
 
 type Trabajo = {
   id: string;
+  salon_id: string;
   titulo: string | null;
   foto_despues: string;
   foto_antes: string | null;
@@ -36,7 +39,7 @@ async function cargar(id: string) {
   const { data } = await supabase
     .from("trabajos")
     .select(
-      "id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, duracion_min, colonia, confirmacion, medalla_cliente, nombre_publico, servicio:servicios(id, nombre, precio), estilista:estilistas(id, nombre, anios_oficio, foto_url), salon:salones(nombre, slug, colonia, whatsapp, local_verificado_en, identidad_verificada_en)",
+      "id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, duracion_min, colonia, confirmacion, medalla_cliente, nombre_publico, servicio:servicios(id, nombre, precio), estilista:estilistas(id, nombre, anios_oficio, foto_url), salon:salones(nombre, slug, colonia, whatsapp, local_verificado_en, identidad_verificada_en)",
     )
     .eq("id", id)
     .eq("publicado", true)
@@ -55,8 +58,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 // Detalle de un trabajo publicado: lo que ve la clienta antes de reservar.
 export default async function DetalleTrabajo({ params }: { params: Promise<{ id: string }> }) {
   if (!supabaseConfigurado) return <SinConfigurar />;
-  const t = await cargar((await params).id);
+  const [t, { supabase, user }] = await Promise.all([cargar((await params).id), sesionActual()]);
   if (!t || !t.salon) notFound();
+  // ¿Ya lo guardó? (si falta la migración 0009, simplemente no se marca)
+  const { data: guardado } = user ? await supabase.from("guardados").select("id").eq("trabajo_id", t.id).maybeSingle() : { data: null };
   const nivel = medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion);
   const que = t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria) ?? "Trabajo";
   const reservar = `/b/${t.salon.slug}/reservar?${new URLSearchParams({ ...(t.servicio ? { servicio: t.servicio.id } : {}), ...(t.estilista ? { e: t.estilista.id } : {}) })}`;
@@ -78,6 +83,7 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
         </figure>
         <div className="sobre-fotos">
           <Regresar respaldo={`/b/${t.salon.slug}`} clase="boton-redondo sobre-foto" />
+          <BotonGuardar trabajoId={t.id} salonId={t.salon_id} guardado={!!guardado} volver={`/t/${t.id}`} />
         </div>
       </div>
 
@@ -111,7 +117,7 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
           </div>
         </div>
 
-        <Link href={`/b/${t.salon.slug}`} className="fila-autor">
+        <Link href={t.estilista ? `/b/${t.salon.slug}/e/${t.estilista.id}` : `/b/${t.salon.slug}`} className="fila-autor">
           {t.estilista?.foto_url ? (
             <span className="avatar-foto" style={{ width: 42, height: 42 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

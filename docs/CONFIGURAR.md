@@ -36,6 +36,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0006_vacantes_y_chat.sql` | Vacantes de trabajo (solo para barberos) y chat en vivo con horario, como complementos |
 | `0007_cupones.sql` | Cuponera: descuentos por servicio en porcentaje o en pesos, y la reserva que los aplica |
 | `0008_ubicacion_y_mis_reservas.sql` | Ubicación de cada barbería (para mostrar lo más cerca) y "Reservas" del usuario con sus citas |
+| `0009_seguir_y_guardar.sql` | Seguir barberías y barberos (con número de seguidores) y guardar trabajos |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 
@@ -245,3 +246,9 @@ Quien elige "Busco quién me atienda" entra directo a Descubrir, sin cuenta. La 
 Para que una barbería salga por cercanía, su encargado entra a **Menú, Datos de tu barbería** y toca **Usar mi ubicación actual** estando en el local. Necesita la migración `0008`.
 
 Las reservas por el bot de WhatsApp siguen sin pedir cuenta.
+
+## Seguir y guardar
+
+Quien usa Nura puede **seguir** a una barbería (botón en su página) o a un barbero (botón en su perfil, que se abre desde "Quién te atiende" o desde un trabajo), y **guardar** trabajos con el corazón. Los encuentra en **Yo, Mis seguidos** y **Yo, Mis guardados**. Sin cuenta, al tocar Seguir o el corazón se le pide entrar y regresa a la misma página.
+
+El público ve solo el número de seguidores; nadie ve quién sigue a quién. El equipo de una barbería no puede seguirse a sí mismo. Necesita la migración `0009`.

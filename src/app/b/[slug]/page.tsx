@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import { Icono } from "@/components/Iconos";
 import { Regresar } from "@/components/Regresar";
 import { Verificado } from "@/components/Encabezado";
+import { BotonSeguir } from "@/components/BotonSeguir";
+import { seguidoresDe } from "@/lib/social";
+import { sesionActual } from "@/lib/sesion";
 import { Medalla } from "@/components/Medalla";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
@@ -43,8 +46,9 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { slug } = await params;
   const sp = await searchParams;
-  const { supabase, salon } = await salonPorSlug(slug);
+  const [{ supabase, salon }, { user }] = await Promise.all([salonPorSlug(slug), sesionActual()]);
   if (!salon) notFound();
+  const social = await seguidoresDe(supabase, salon.id, user);
 
   const [{ data: dTrabajos }, { data: dServicios }, { data: dEquipo }, { data: dCupones }] = await Promise.all([
     supabase
@@ -114,6 +118,10 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
           <p className="subtitulo" style={{ margin: 0 }}>{salon.colonia}, Guadalajara</p>
           {salon.descripcion && <p style={{ margin: "4px 0 0", color: "var(--tinta-600)", fontSize: 14 }}>{salon.descripcion}</p>}
         </header>
+
+        {social.disponible && (
+          <BotonSeguir salonId={salon.id} siguiendo={social.sigo("salon")} seguidores={social.total("salon")} volver={`/b/${slug}`} nombre={salon.nombre} />
+        )}
 
         <div className="fila" style={{ gap: 8, flexWrap: "wrap" }}>
           {atiendenHoy > 0 && <span className="pastilla accion">Con horarios hoy</span>}
@@ -238,23 +246,30 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
             </div>
             <ul className="filas">
               {equipo.map((e) => (
-                <li key={e.id} className="fila-precio" style={{ justifyContent: "flex-start" }}>
-                  {e.foto_url ? (
-                    <span className="avatar-foto" style={{ width: 48, height: 48 }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={e.foto_url} alt={e.nombre} />
-                    </span>
-                  ) : (
-                    <span className="avatar avatar-sm" style={{ width: 48, height: 48 }}>{e.nombre.charAt(0).toUpperCase()}</span>
-                  )}
-                  <p style={{ flex: 1, minWidth: 0 }}>
-                    {e.nombre}
-                    {(e.especialidades.length > 0 || e.anios_oficio != null) && (
-                      <small>
-                        {[e.anios_oficio != null ? `${e.anios_oficio} ${e.anios_oficio === 1 ? "año" : "años"} de oficio` : null, e.especialidades.join(", ") || null].filter(Boolean).join(" · ")}
-                      </small>
+                <li key={e.id}>
+                  <Link href={`/b/${slug}/e/${e.id}`} className="fila-precio" style={{ justifyContent: "flex-start" }}>
+                    {e.foto_url ? (
+                      <span className="avatar-foto" style={{ width: 48, height: 48 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={e.foto_url} alt={e.nombre} />
+                      </span>
+                    ) : (
+                      <span className="avatar avatar-sm" style={{ width: 48, height: 48 }}>{e.nombre.charAt(0).toUpperCase()}</span>
                     )}
-                  </p>
+                    <p style={{ flex: 1, minWidth: 0 }}>
+                      {e.nombre}
+                      <small>
+                        {[
+                          social.disponible ? `${social.total(e.id)} ${social.total(e.id) === 1 ? "seguidor" : "seguidores"}` : null,
+                          e.anios_oficio != null ? `${e.anios_oficio} ${e.anios_oficio === 1 ? "año" : "años"} de oficio` : null,
+                          e.especialidades.join(", ") || null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </p>
+                    <Icono nombre="siguiente" tamano={16} />
+                  </Link>
                 </li>
               ))}
             </ul>

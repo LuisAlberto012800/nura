@@ -61,6 +61,20 @@ export default async function Tu() {
 
         <ul className="filas-iconos">
           <li>
+            <Link href="/tu/guardados">
+              <Icono nombre="corazon" tamano={20} />
+              <span>Mis guardados</span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/tu/seguidos">
+              <Icono nombre="seguidos" tamano={20} />
+              <span>Mis seguidos</span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
             <Link href="/chats">
               <Icono nombre="mensaje" tamano={20} />
               <span>Mis mensajes</span>
