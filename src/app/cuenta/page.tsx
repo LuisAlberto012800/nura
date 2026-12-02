@@ -103,6 +103,7 @@ export default async function Cuenta() {
         <ul className="lista-servicios">
           {fila("/complementos", "Complementos", "Insights, bot de WhatsApp, chat y vacantes")}
           {fila("/cupones", "Cupones", "Descuentos en porcentaje o en pesos")}
+          {fila("/lealtad", "Tarjeta de lealtad", "Sellos por asistencia y beneficios")}
           {fila("/trabajos", "Portafolio", `${trabajos ?? 0} subidos · ${confirmados ?? 0} confirmados`)}
           {fila("/servicios", "Servicios y precios", `${servicios ?? 0} activos`)}
           {fila("/equipo", "Equipo y horarios", `${equipo ?? 0} ${equipo === 1 ? "persona" : "personas"}`)}

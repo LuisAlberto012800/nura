@@ -16,6 +16,8 @@ import { salonPorSlug } from "@/lib/publico";
 import { enlaceBot } from "@/lib/insights";
 import { estadoChat, type AjustesChat } from "@/lib/chat";
 import { diaSemana, hoyLocal } from "@/lib/tiempo";
+import { TarjetaSellos } from "@/components/TarjetaSellos";
+import { resumenBeneficios, type Beneficio } from "@/lib/lealtad";
 import { precioConCupon, textoDescuento, venceTexto, type Cupon } from "@/lib/cupones";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +84,11 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
   const chat = salon.chat_dias ? estadoChat(salon as AjustesChat) : null;
   const bot = salon.bot_hasta && salon.bot_hasta >= hoyLocal() ? enlaceBot(salon.slug) : null;
   const puedeReservar = servicios.length > 0 && equipo.some((e) => e.horarios.length > 0);
+  // Tarjeta de lealtad activa (pública); si la persona ya tiene sellos, se los mostramos.
+  const { data: dLealtad } = await supabase.from("tarjetas_lealtad").select("id, nombre, espacios, beneficios:tarjeta_beneficios(en_sello, descripcion)").eq("salon_id", salon.id).eq("activa", true).order("creado_en").limit(3);
+  const lealtad = (dLealtad ?? []) as { id: string; nombre: string; espacios: number; beneficios: Beneficio[] }[];
+  const { data: dMias } = user && lealtad.length ? await supabase.rpc("mis_tarjetas") : { data: null };
+  const mias = ((dMias ?? []) as { slug: string; tarjeta: string; sellos: number }[]).filter((m) => m.slug === salon.slug);
 
   return (
     <main className="pantalla pagina-salon">
@@ -175,6 +182,29 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {lealtad.length > 0 && (
+          <section aria-labelledby="lealtad" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="seccion-titulo">
+              <h2 id="lealtad">Tarjeta de lealtad</h2>
+            </div>
+            {lealtad.map((t) => {
+              const mia = mias.find((m) => m.tarjeta === t.nombre);
+              return (
+                <div key={t.id} className="tarjeta-lealtad">
+                  <div className="tarjeta-lealtad-cabeza">
+                    <div>
+                      <strong>{t.nombre}</strong>
+                      <span className="meta">{mia ? `Llevas ${mia.sellos} de ${t.espacios} sellos` : `${t.espacios} sellos · uno por cada visita`}</span>
+                    </div>
+                  </div>
+                  <TarjetaSellos espacios={t.espacios} sellos={mia?.sellos ?? 0} beneficios={t.beneficios} chica />
+                  <p className="meta" style={{ margin: 0 }}>{resumenBeneficios(t.beneficios)}</p>
+                </div>
+              );
+            })}
           </section>
         )}
 

@@ -75,6 +75,13 @@ export default async function Tu() {
             </Link>
           </li>
           <li>
+            <Link href="/tu/tarjetas">
+              <Icono nombre="regalo" tamano={20} />
+              <span>Mis tarjetas de lealtad</span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
             <Link href="/chats">
               <Icono nombre="mensaje" tamano={20} />
               <span>Mis mensajes</span>

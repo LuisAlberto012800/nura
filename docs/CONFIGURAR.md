@@ -37,6 +37,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0007_cupones.sql` | Cuponera: descuentos por servicio en porcentaje o en pesos, y la reserva que los aplica |
 | `0008_ubicacion_y_mis_reservas.sql` | Ubicación de cada barbería (para mostrar lo más cerca) y "Reservas" del usuario con sus citas |
 | `0009_seguir_y_guardar.sql` | Seguir barberías y barberos (con número de seguidores) y guardar trabajos |
+| `0010_tarjeta_lealtad.sql` | Tarjeta de lealtad: sellos por asistencia y beneficios que el encargado elige |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 
@@ -252,3 +253,11 @@ Las reservas por el bot de WhatsApp siguen sin pedir cuenta.
 Quien usa Nura puede **seguir** a una barbería (botón en su página) o a un barbero (botón en su perfil, que se abre desde "Quién te atiende" o desde un trabajo), y **guardar** trabajos con el corazón. Los encuentra en **Yo, Mis seguidos** y **Yo, Mis guardados**. Sin cuenta, al tocar Seguir o el corazón se le pide entrar y regresa a la misma página.
 
 El público ve solo el número de seguidores; nadie ve quién sigue a quién. El equipo de una barbería no puede seguirse a sí mismo. Necesita la migración `0009`.
+
+## Tarjeta de lealtad
+
+El encargado entra a **Menú, Tarjeta de lealtad** y crea su tarjeta: nombre, cuántos espacios (de 3 a 30) y qué beneficio da en cada sello. El último sello siempre lleva un beneficio; puede poner otros a la mitad (por ejemplo, barba gratis en el 5). Si pone dos beneficios en el mismo sello, el cliente elige uno.
+
+Para marcar una asistencia: **Menú, Clientes**, abre al cliente y toca **Marcar asistencia**. Cuando llega al sello con regalo aparece **Entregar** (o las opciones para elegir). Al entregar el del último sello, la tarjeta empieza otra vez. Los barberos también pueden marcar sellos; solo el encargado crea o cambia tarjetas.
+
+La tarjeta se ve en la página pública de la barbería. Quien reservó con su cuenta ve cuántos sellos lleva en **Yo, Mis tarjetas de lealtad**. Los sellos de cada cliente nunca son públicos. Necesita la migración `0010`.

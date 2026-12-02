@@ -33,6 +33,7 @@ const GRUPOS: { titulo: string; filas: Fila[] }[] = [
       { href: "/servicios", texto: "Servicios y precios" },
       { href: "/equipo", texto: "Equipo y horarios" },
       { href: "/cupones", texto: "Cupones" },
+      { href: "/lealtad", texto: "Tarjeta de lealtad" },
       { href: "/trabajos", texto: "Portafolio" },
     ],
   },

@@ -9,6 +9,8 @@ import { enlaceWhatsApp, haceCuanto, pesos, telefonoTexto, textoCabello } from "
 import { diaLocal, etiquetaDia, horaLocal, hoyLocal } from "@/lib/tiempo";
 import { FormularioCliente } from "../FormularioCliente";
 import { BorrarCliente } from "../BorrarCliente";
+import { SellosCliente } from "./SellosCliente";
+import type { Beneficio } from "@/lib/lealtad";
 
 export const metadata = { title: "Cliente · Nura" };
 export const dynamic = "force-dynamic";
@@ -64,6 +66,29 @@ export default async function FichaCliente({ params }: { params: Promise<{ id: s
   const faltas = citas.filter((c) => c.estado === "no_asistio").length;
   const hoy = hoyLocal();
   const primerNombre = cliente.nombre.split(" ")[0];
+
+  // Tarjeta de lealtad (si la barbería ya corrió 0010 y tiene una activa).
+  const { data: dTarjetas } = await supabase.from("tarjetas_lealtad").select("id, nombre, espacios, activa").eq("salon_id", salon.id).order("creado_en");
+  const idsTarjetas = (dTarjetas ?? []).map((t) => t.id);
+  const [{ data: dBen }, { data: dProgreso }, { data: dEntregas }] = idsTarjetas.length
+    ? await Promise.all([
+        supabase.from("tarjeta_beneficios").select("id, tarjeta_id, en_sello, descripcion").in("tarjeta_id", idsTarjetas).order("en_sello").order("creado_en"),
+        supabase.from("lealtad_clientes").select("tarjeta_id, sellos, ronda").eq("cliente_id", id).in("tarjeta_id", idsTarjetas),
+        supabase.from("lealtad_entregas").select("tarjeta_id, ronda, en_sello").eq("cliente_id", id).in("tarjeta_id", idsTarjetas),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }];
+  const progreso = (dProgreso ?? []) as { tarjeta_id: string; sellos: number; ronda: number }[];
+  const tarjetas = (dTarjetas ?? [])
+    .map((t) => {
+      const p = progreso.find((x) => x.tarjeta_id === t.id);
+      return {
+        tarjeta: { ...t, beneficios: ((dBen ?? []) as (Beneficio & { id: string; tarjeta_id: string })[]).filter((b) => b.tarjeta_id === t.id) },
+        sellos: p?.sellos ?? 0,
+        entregados: ((dEntregas ?? []) as { tarjeta_id: string; ronda: number; en_sello: number }[]).filter((e) => e.tarjeta_id === t.id && e.ronda === (p?.ronda ?? 1)).map((e) => e.en_sello),
+      };
+    })
+    // Las pausadas solo se muestran si el cliente ya lleva sellos en ellas.
+    .filter((x) => x.tarjeta.activa || x.sellos > 0);
 
   return (
     <main className="pantalla">
@@ -130,6 +155,15 @@ export default async function FichaCliente({ params }: { params: Promise<{ id: s
               {proxima.estado === "por_confirmar" ? " · por confirmar" : ""}
             </span>
           </Link>
+        )}
+
+        {tarjetas.length > 0 && (
+          <section aria-labelledby="lealtad" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <h2 id="lealtad" className="etiqueta">Tarjeta de lealtad</h2>
+            {tarjetas.map((x) => (
+              <SellosCliente key={x.tarjeta.id} clienteId={cliente.id} tarjeta={x.tarjeta} sellos={x.sellos} entregados={x.entregados} />
+            ))}
+          </section>
         )}
 
         {(trabajos ?? []).length > 0 && (
