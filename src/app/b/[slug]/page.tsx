@@ -35,7 +35,7 @@ type Trabajo = {
   estilista: { nombre: string } | null;
 };
 type Servicio = { id: string; nombre: string; duracion_min: number; precio: number; categoria: string };
-type Estilista = { id: string; nombre: string; especialidades: string[]; anios_oficio: number | null; foto_url: string | null; horarios: { dia: number }[] };
+type Estilista = { id: string; nombre: string; especialidades: string[]; foto_url: string | null; horarios: { dia: number }[] };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -61,7 +61,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
       .order("creado_en", { ascending: false })
       .limit(60),
     supabase.from("servicios").select("id, nombre, duracion_min, precio, categoria").eq("salon_id", salon.id).eq("activo", true).order("orden").order("creado_en"),
-    supabase.from("estilistas").select("id, nombre, especialidades, anios_oficio, foto_url, horarios(dia)").eq("salon_id", salon.id).eq("activo", true).order("creado_en"),
+    supabase.from("estilistas").select("id, nombre, especialidades, foto_url, horarios(dia)").eq("salon_id", salon.id).eq("activo", true).order("creado_en"),
     // Solo regresa cupones públicos y vigentes (lo cuidan las reglas de la base).
     supabase.from("cupones").select("id, codigo, servicio_id, tipo, valor, vence").eq("salon_id", salon.id).order("creado_en", { ascending: false }).limit(6),
   ]);
@@ -76,7 +76,6 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
   const trabajos = cabello ? todos.filter((t) => t.tipo_cabello === cabello) : todos;
   const hoy = diaSemana(hoyLocal());
   const atiendenHoy = equipo.filter((e) => e.horarios.some((h) => h.dia === hoy)).length;
-  const anios = Math.max(0, ...equipo.map((e) => e.anios_oficio ?? 0));
   const portada = salon.portada_url ?? todos[0]?.foto_despues;
   // Solo los barberos ven si esta barbería está contratando (la base de datos lo filtra).
   const { data: dVacantes } = await supabase.from("vacantes").select("id").eq("salon_id", salon.id).eq("abierta", true).limit(5);
@@ -147,8 +146,8 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
             <span>confirmados</span>
           </div>
           <div>
-            <strong>{anios > 0 ? anios : equipo.length}</strong>
-            <span>{anios > 0 ? "años de oficio" : equipo.length === 1 ? "persona" : "personas"}</span>
+            <strong>{equipo.length}</strong>
+            <span>en el equipo</span>
           </div>
         </div>
 
@@ -291,7 +290,6 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
                       <small>
                         {[
                           social.disponible ? `${social.total(e.id)} ${social.total(e.id) === 1 ? "seguidor" : "seguidores"}` : null,
-                          e.anios_oficio != null ? `${e.anios_oficio} ${e.anios_oficio === 1 ? "año" : "años"} de oficio` : null,
                           e.especialidades.join(", ") || null,
                         ]
                           .filter(Boolean)

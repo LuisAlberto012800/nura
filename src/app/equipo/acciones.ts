@@ -30,14 +30,13 @@ function leerDatos(form: FormData) {
     .map((e) => e.trim())
     .filter(Boolean)
     .slice(0, 6);
-  const aniosTexto = String(form.get("anios_oficio") ?? "").trim();
-  const anios = aniosTexto === "" ? null : Number(aniosTexto);
-  return { nombre, especialidades, anios };
+  const acerca = String(form.get("acerca") ?? "").trim() || null;
+  return { nombre, especialidades, acerca };
 }
 
-function validar({ nombre, anios }: ReturnType<typeof leerDatos>): string | null {
+function validar({ nombre, acerca }: ReturnType<typeof leerDatos>): string | null {
   if (nombre.length < 2) return "Escribe el nombre del estilista.";
-  if (anios !== null && (!Number.isInteger(anios) || anios < 0 || anios > 70)) return "Los años de oficio van en número entero.";
+  if (acerca && acerca.length > 600) return "Acerca de su trabajo lleva hasta 600 letras.";
   return null;
 }
 
@@ -49,7 +48,7 @@ export async function crearEstilista(_: EstadoEquipo, form: FormData): Promise<E
   const { supabase, salon } = await contexto();
   const { data, error: errorDb } = await supabase
     .from("estilistas")
-    .insert({ salon_id: salon.id, nombre: datos.nombre, especialidades: datos.especialidades, anios_oficio: datos.anios })
+    .insert({ salon_id: salon.id, nombre: datos.nombre, especialidades: datos.especialidades })
     .select("id")
     .single();
   if (errorDb || !data) return { error: "No pudimos agregar al estilista. Intenta de nuevo." };
@@ -104,11 +103,10 @@ export async function guardarEstilista(_: EstadoEquipo, form: FormData): Promise
     }
   }
 
-  const { error: errorDatos } = await supabase
-    .from("estilistas")
-    .update({ nombre: datos.nombre, especialidades: datos.especialidades, anios_oficio: datos.anios })
-    .eq("id", id)
-    .eq("salon_id", salon.id);
+  const cambiar = (campos: Record<string, unknown>) => supabase.from("estilistas").update(campos).eq("id", id).eq("salon_id", salon.id);
+  let { error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades, acerca: datos.acerca });
+  // Sin la actualización 0011 todavía no existe "acerca": se guarda lo demás.
+  if (errorDatos) ({ error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades }));
   if (errorDatos) return { error: "No pudimos guardar los datos. Intenta de nuevo." };
 
   // El horario se reemplaza completo: se borra el anterior y se escribe el nuevo.

@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { Ventana } from "@/components/Ventana";
+import { CampoAcerca } from "@/components/CampoAcerca";
 import { useFormulario } from "@/lib/useFormulario";
 import { DIAS, HORAS, type DiaHorario } from "@/lib/horarios";
 import { guardarEstilista, type EstadoEquipo } from "./acciones";
 
-type Estilista = { id: string; nombre: string; especialidades: string[]; anios_oficio: number | null };
+type Estilista = { id: string; nombre: string; especialidades: string[]; acerca: string | null };
 
 export function FormularioEstilista({
   estilista,
@@ -56,17 +57,7 @@ export function FormularioEstilista({
           />
           <small>Opcional. Sepáralas con comas; aparecen en su perfil.</small>
         </label>
-        <label className="campo">
-          <span>Años de oficio</span>
-          <input
-            id="anios_oficio"
-            name="anios_oficio"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            defaultValue={estilista.anios_oficio ?? ""}
-          />
-          <small>Opcional. Déjalo vacío si está empezando.</small>
-        </label>
+        <CampoAcerca inicial={estilista.acerca} ajeno />
       </section>
 
       <section className="tarjeta" aria-labelledby="horario">

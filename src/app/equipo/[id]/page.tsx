@@ -21,7 +21,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
   // Las reglas de la base de datos solo devuelven estilistas del salón propio.
   const { data: estilista } = await supabase
     .from("estilistas")
-    .select("id, nombre, especialidades, anios_oficio, activo, usuario_id, horarios(dia, inicio, fin)")
+    .select("*, horarios(dia, inicio, fin)")
     .eq("id", id)
     .maybeSingle();
   if (!estilista) notFound();
@@ -67,7 +67,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
             id: estilista.id,
             nombre: estilista.nombre,
             especialidades: estilista.especialidades ?? [],
-            anios_oficio: estilista.anios_oficio,
+            acerca: (estilista as { acerca?: string | null }).acerca ?? null,
           }}
           horario={horario}
           esSugerido={esSugerido}

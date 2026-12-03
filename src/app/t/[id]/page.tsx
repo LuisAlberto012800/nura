@@ -29,7 +29,7 @@ type Trabajo = {
   medalla_cliente: number | null;
   nombre_publico: string | null;
   servicio: { id: string; nombre: string; precio: number } | null;
-  estilista: { id: string; nombre: string; anios_oficio: number | null; foto_url: string | null } | null;
+  estilista: { id: string; nombre: string; foto_url: string | null } | null;
   salon: { nombre: string; slug: string; colonia: string; whatsapp: string | null; local_verificado_en: string | null; identidad_verificada_en: string | null } | null;
 };
 
@@ -39,7 +39,7 @@ async function cargar(id: string) {
   const { data } = await supabase
     .from("trabajos")
     .select(
-      "id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, duracion_min, colonia, confirmacion, medalla_cliente, nombre_publico, servicio:servicios(id, nombre, precio), estilista:estilistas(id, nombre, anios_oficio, foto_url), salon:salones(nombre, slug, colonia, whatsapp, local_verificado_en, identidad_verificada_en)",
+      "id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, duracion_min, colonia, confirmacion, medalla_cliente, nombre_publico, servicio:servicios(id, nombre, precio), estilista:estilistas(id, nombre, foto_url), salon:salones(nombre, slug, colonia, whatsapp, local_verificado_en, identidad_verificada_en)",
     )
     .eq("id", id)
     .eq("publicado", true)
@@ -136,7 +136,6 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
             <span className="meta">
               {t.estilista ? `${t.salon.nombre} · ` : ""}
               {t.salon.colonia}
-              {t.estilista?.anios_oficio ? ` · ${t.estilista.anios_oficio} años de oficio` : ""}
             </span>
           </span>
           <span className="ver-perfil">Ver perfil</span>

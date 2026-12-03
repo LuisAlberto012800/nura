@@ -7,17 +7,23 @@ import { borrarFoto } from "@/lib/fotos";
 
 export type EstadoPerfil = { error?: string; ok?: boolean };
 
-// El barbero cambia su nombre, especialidades y años. Su horario no.
+// El barbero cambia su nombre, especialidades y su "Acerca de mí". Su horario no.
 export async function guardarMiPerfil(_: EstadoPerfil, form: FormData): Promise<EstadoPerfil> {
   const nombre = String(form.get("nombre") ?? "").trim();
   const especialidades = String(form.get("especialidades") ?? "").split(",").map((e) => e.trim()).filter(Boolean).slice(0, 6);
-  const aniosTexto = String(form.get("anios_oficio") ?? "").trim();
-  const anios = aniosTexto === "" ? null : Number(aniosTexto);
+  const acerca = String(form.get("acerca") ?? "").trim();
   if (nombre.length < 2) return { error: "Escribe tu nombre." };
-  if (anios !== null && (!Number.isInteger(anios) || anios < 0 || anios > 70)) return { error: "Los años de oficio van en número entero." };
-  const { supabase, salon } = await contextoBarberia();
-  const { error } = await supabase.rpc("actualizar_mi_perfil", { p_salon: salon.id, p_nombre: nombre, p_especialidades: especialidades, p_anios: anios });
-  if (error) return { error: "No pudimos guardar. Intenta de nuevo." };
+  if (acerca.length > 600) return { error: "Acerca de mí lleva hasta 600 letras." };
+  const { supabase, user, salon } = await contextoBarberia();
+  const { error } = await supabase.rpc("actualizar_mi_perfil", { p_salon: salon.id, p_nombre: nombre, p_especialidades: especialidades, p_acerca: acerca });
+  if (error) {
+    // Antes de la actualización 0011 la función todavía pide los años: guardamos lo demás y avisamos.
+    const { data: yo } = await supabase.from("estilistas").select("anios_oficio").eq("salon_id", salon.id).eq("usuario_id", user.id).maybeSingle();
+    const { error: e2 } = await supabase.rpc("actualizar_mi_perfil", { p_salon: salon.id, p_nombre: nombre, p_especialidades: especialidades, p_anios: yo?.anios_oficio ?? null });
+    if (e2) return { error: "No pudimos guardar. Intenta de nuevo." };
+    revalidatePath("/", "layout");
+    return { error: "Guardamos tu nombre y especialidades. Acerca de mí se activa cuando el equipo de Nura corra la actualización 0011." };
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }

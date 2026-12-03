@@ -15,7 +15,7 @@ import { textoCabello, textoCategoria } from "@/lib/formato";
 
 export const dynamic = "force-dynamic";
 
-type Estilista = { id: string; nombre: string; foto_url: string | null; especialidades: string[]; anios_oficio: number | null; horarios: { dia: number }[] };
+type Estilista = { id: string; nombre: string; foto_url: string | null; especialidades: string[]; acerca?: string | null; horarios: { dia: number }[] };
 type Trabajo = { id: string; foto_despues: string; tipo_cabello: string; categoria: string; confirmacion: string; medalla_cliente: number | null; servicio: { nombre: string } | null };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; id: string }> }): Promise<Metadata> {
@@ -35,7 +35,7 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
   if (!salon) notFound();
 
   const [{ data: dEstilista }, { data: dTrabajos }, social] = await Promise.all([
-    supabase.from("estilistas").select("id, nombre, foto_url, especialidades, anios_oficio, horarios(dia)").eq("id", id).eq("salon_id", salon.id).eq("activo", true).maybeSingle(),
+    supabase.from("estilistas").select("*, horarios(dia)").eq("id", id).eq("salon_id", salon.id).eq("activo", true).maybeSingle(),
     supabase
       .from("trabajos")
       .select("id, foto_despues, tipo_cabello, categoria, confirmacion, medalla_cliente, servicio:servicios(nombre)")
@@ -101,8 +101,8 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
             <span>confirmados</span>
           </div>
           <div>
-            <strong>{e.anios_oficio ?? "—"}</strong>
-            <span>años de oficio</span>
+            <strong>{new Set(e.horarios.map((h) => h.dia)).size}</strong>
+            <span>días a la semana</span>
           </div>
         </div>
 
@@ -114,6 +114,13 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
               </span>
             ))}
           </div>
+        )}
+
+        {e.acerca && (
+          <section aria-labelledby="acerca" className="tarjeta" style={{ gap: 8 }}>
+            <h2 id="acerca" className="etiqueta">Acerca de mí</h2>
+            <p style={{ margin: 0, whiteSpace: "pre-line", lineHeight: 1.55 }}>{e.acerca}</p>
+          </section>
         )}
 
         <section aria-labelledby="portafolio" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -138,15 +145,15 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
             <p className="meta" style={{ margin: 0 }}>{primero} todavía no sube trabajos.</p>
           )}
         </section>
-      </div>
 
-      {salon.publicado && e.horarios.length > 0 && (
-        <div className="accion-fija">
-          <Link className="btn" href={`/b/${slug}/reservar?e=${e.id}`}>
-            Reservar con {primero}
-          </Link>
-        </div>
-      )}
+        {salon.publicado && e.horarios.length > 0 && (
+          <div className="accion-fija">
+            <Link className="btn" href={`/b/${slug}/reservar?e=${e.id}`}>
+              Reservar con {primero}
+            </Link>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

@@ -107,7 +107,7 @@ export default async function Cuenta() {
           {fila("/trabajos", "Portafolio", `${trabajos ?? 0} subidos · ${confirmados ?? 0} confirmados`)}
           {fila("/servicios", "Servicios y precios", `${servicios ?? 0} activos`)}
           {fila("/equipo", "Equipo y horarios", `${equipo ?? 0} ${equipo === 1 ? "persona" : "personas"}`)}
-          {fila("/cuenta/perfil", "Mi perfil", "Tu foto, especialidades y años de oficio")}
+          {fila("/cuenta/perfil", "Mi perfil", "Tu foto, especialidades y acerca de mí")}
           {fila("/cuenta/datos", "Datos de tu barbería", "Portada, nombre, dirección, WhatsApp")}
         </ul>
 
