@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Icono } from "./Iconos";
 import { Ventana } from "./Ventana";
-import { reducirFoto } from "@/lib/imagen";
+import { AjustarFoto } from "./AjustarFoto";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
@@ -45,15 +45,21 @@ export function FotoSubible({
     iniciar(() => {});
   };
   const entrada = useRef<HTMLInputElement>(null);
+  const [porAjustar, setPorAjustar] = useState<File | null>(null);
 
-  const elegir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Al elegir la foto primero se ajusta (acomodar y acercar) y luego se sube.
+  const elegir = (e: React.ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0];
     e.target.value = "";
     if (!archivo) return;
     setError(null);
+    setPorAjustar(archivo);
+  };
+
+  const subir = async (cuerpo: Blob) => {
+    setPorAjustar(null);
     setSubiendo(true);
     try {
-      const cuerpo = await reducirFoto(archivo, forma === "circulo" ? 600 : 1600);
       const ruta = `${salonId}/${carpeta}/${crypto.randomUUID()}.jpg`;
       const { error: errorSubida } = await crearClienteNavegador()
         .storage.from("trabajos")
@@ -98,6 +104,9 @@ export function FotoSubible({
         {subiendo && <span className="cargando">Subiendo…</span>}
       </button>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={elegir} />
+      {porAjustar && (
+        <AjustarFoto archivo={porAjustar} forma={forma} aspecto={16 / 7} ladoSalida={esPerfil ? 720 : 1600} onListo={subir} onCancelar={() => setPorAjustar(null)} />
+      )}
       {opciones && (
         <Ventana
           titulo={esPerfil ? "Tu foto de perfil" : "Foto de portada"}
