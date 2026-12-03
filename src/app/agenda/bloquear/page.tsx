@@ -17,12 +17,14 @@ export default async function Bloquear({ searchParams }: { searchParams: Promise
   const { supabase, user, salon } = await contextoBarberia();
 
   const dia = esDiaValido(sp.dia) ? sp.dia : hoyLocal();
-  const { data: equipo } = await supabase
+  const { data: dEquipo } = await supabase
     .from("estilistas")
-    .select("id, nombre")
+    .select("id, nombre, usuario_id")
     .eq("salon_id", salon.id)
     .eq("activo", true)
     .order("creado_en");
+  // El barbero solo bloquea horas de su propia agenda.
+  const equipo = (dEquipo ?? []).filter((e) => salon.rol === "dueno" || e.usuario_id === user.id).map(({ id, nombre }) => ({ id, nombre }));
   const estilistaId = (equipo ?? []).find((e) => e.id === sp.e)?.id ?? equipo?.[0]?.id ?? "";
 
   return (
@@ -42,7 +44,7 @@ export default async function Bloquear({ searchParams }: { searchParams: Promise
           <p className="aviso aviso-neutro">Primero agrega a alguien a tu equipo.</p>
         )}
       </div>
-      <BarraBarberia activa="agenda" />
+      <BarraBarberia activa={salon.rol === "dueno" ? "agenda" : "hoy"} />
     </main>
   );
 }

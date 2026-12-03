@@ -16,7 +16,10 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
   if (!supabaseConfigurado) return <SinConfigurar />;
   const sp = await searchParams;
   const { supabase, user, salon } = await contextoBarberia();
-  const { hoy, dias, equipo, servicios, clientes, ocupados } = await datosParaCita(supabase, salon.id);
+  const datos = await datosParaCita(supabase, salon.id);
+  const { hoy, dias, servicios, clientes, ocupados } = datos;
+  // El barbero solo agenda en su propia agenda.
+  const equipo = salon.rol === "dueno" ? datos.equipo : datos.equipo.filter((e) => e.usuario_id === user.id);
 
   const dia = esDiaValido(sp.dia) && dias.includes(sp.dia) ? sp.dia : hoy;
   const hora = sp.hora && HORAS.includes(sp.hora) ? sp.hora : undefined;

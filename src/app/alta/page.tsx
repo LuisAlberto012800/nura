@@ -10,7 +10,8 @@ import { Icono } from "@/components/Iconos";
 export const metadata = { title: "Alta de tu barbería · Nura" };
 export const dynamic = "force-dynamic";
 
-export default async function Alta() {
+export default async function Alta({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
   if (!supabaseConfigurado) return <SinConfigurar />;
   const supabase = await crearClienteServidor();
   const {
@@ -32,10 +33,10 @@ export default async function Alta() {
           <span className="meta">Paso 1 de 4</span>
         </div>
         <div>
-          <h1 className="titulo">Tu barbería en Nura</h1>
+          <h1 className="titulo">Tu página en Nura</h1>
           <p className="subtitulo">Lo básico para empezar. Lo demás lo agregas cuando quieras.</p>
         </div>
-        <FormularioAlta />
+        <FormularioAlta tipoInicial={sp.tipo === "independiente" ? "independiente" : "barberia"} />
         <Link href="/unirme" className="tarjeta enlace-unirme">
           <span>
             <strong>¿Trabajas en una barbería que ya está en Nura?</strong>

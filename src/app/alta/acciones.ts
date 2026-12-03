@@ -7,13 +7,17 @@ import { crearSlug, limpiarTelefono, salonDelUsuario } from "@/lib/salon";
 export type EstadoAlta = { error?: string };
 
 export async function darDeAlta(_: EstadoAlta, form: FormData): Promise<EstadoAlta> {
-  const nombre = String(form.get("nombre") ?? "").trim();
+  const independiente = form.get("tipo") === "independiente";
+  const tuNombreForm = String(form.get("tu_nombre") ?? "").trim();
+  // El barbero independiente puede dejar vacío el nombre de su página: se usa el suyo.
+  const nombre = String(form.get("nombre") ?? "").trim() || (independiente ? tuNombreForm : "");
   const colonia = String(form.get("colonia") ?? "").trim();
   const whatsappTexto = String(form.get("whatsapp") ?? "").trim();
-  const tuNombre = String(form.get("tu_nombre") ?? "").trim();
+  const tuNombre = tuNombreForm;
 
+  if (independiente && tuNombre.length < 2) return { error: "Escribe tu nombre como aparecerá en tu perfil." };
   if (nombre.length < 2) return { error: "Escribe el nombre de tu barbería o estética." };
-  if (colonia.length < 2) return { error: "Escribe la colonia donde está tu local." };
+  if (colonia.length < 2) return { error: independiente ? "Escribe la colonia donde atiendes." : "Escribe la colonia donde está tu local." };
   if (tuNombre.length < 2) return { error: "Escribe tu nombre como aparecerá en tu perfil." };
   const whatsapp = whatsappTexto ? limpiarTelefono(whatsappTexto) : null;
   if (whatsappTexto && !whatsapp) return { error: "El WhatsApp debe tener 10 dígitos, por ejemplo 33 1234 5678." };

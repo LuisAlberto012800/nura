@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function ModificarCita({ params }: { params: Promise<{ id: string }> }) {
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { id } = await params;
-  const { supabase, salon } = await contextoBarberia();
+  const { supabase, user, salon } = await contextoBarberia();
   const { data: cita } = await supabase
     .from("citas")
     .select("id, inicio, estado, estilista_id, servicio_id, cliente_id, notas")
@@ -24,7 +24,10 @@ export default async function ModificarCita({ params }: { params: Promise<{ id: 
   if (!cita) notFound();
 
   const viva = cita.estado === "por_confirmar" || cita.estado === "confirmada";
-  const { hoy, dias, equipo, servicios, clientes, ocupados } = await datosParaCita(supabase, salon.id, cita.id);
+  const datos = await datosParaCita(supabase, salon.id, cita.id);
+  const { hoy, dias, servicios, clientes, ocupados } = datos;
+  // El barbero solo mueve citas dentro de su propia agenda.
+  const equipo = salon.rol === "dueno" ? datos.equipo : datos.equipo.filter((e) => e.usuario_id === user.id);
   const dia = diaLocal(cita.inicio);
 
   return (

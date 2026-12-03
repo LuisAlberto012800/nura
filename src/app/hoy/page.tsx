@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { BarraBarberia } from "@/components/BarraBarberia";
 import { Icono } from "@/components/Iconos";
 import { Logo } from "@/components/Logo";
@@ -28,12 +29,13 @@ const CITA = "id, inicio, estado, precio, cliente:clientes(nombre), servicio:ser
 export default async function Hoy() {
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { supabase, user, salon } = await contextoBarberia();
+  // El barbero tiene Hoy y Agenda en una sola pantalla.
+  if (salon.rol !== "dueno") redirect("/agenda");
   const hoy = hoyLocal();
 
   const { data: yo } = await supabase.from("estilistas").select("id, nombre").eq("salon_id", salon.id).eq("usuario_id", user.id).maybeSingle();
-  // El barbero ve sus propias citas; el encargado ve las de todo el equipo.
-  const soloMias = salon.rol === "estilista" && yo ? yo.id : null;
-  const mias: Record<string, string> = soloMias ? { estilista_id: soloMias } : {};
+  // Aquí solo llega el encargado: ve las citas de todo el equipo.
+  const mias: Record<string, string> = {};
 
   const [{ data: datosHoy }, { data: datosPorConfirmar }, conteos, { data: dSolicitudes }] = await Promise.all([
     supabase

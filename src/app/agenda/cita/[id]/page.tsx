@@ -4,7 +4,7 @@ import { Icono } from "@/components/Iconos";
 import { AccionesCita } from "@/components/AccionesCita";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
-import { sesionActual } from "@/lib/sesion";
+import { contextoBarberia, sesionActual } from "@/lib/sesion";
 import { duracionTexto, enlaceWhatsApp, pesos } from "@/lib/formato";
 import { aMinutos, diaLocal, fechaLarga, horaLocal } from "@/lib/tiempo";
 import { cambiarEstado } from "../../acciones";
@@ -61,6 +61,12 @@ export default async function DetalleCita({ params }: { params: Promise<{ id: st
     .maybeSingle();
   if (!data) notFound();
   const cita = data as unknown as Cita;
+  // El barbero solo abre citas de su propia agenda.
+  const { salon } = await contextoBarberia();
+  if (salon.rol !== "dueno") {
+    const { data: mia } = await supabase.from("estilistas").select("id").eq("id", cita.estilista_id).eq("usuario_id", user.id).maybeSingle();
+    if (!mia) notFound();
+  }
   // Cupón aparte: si la migración 0007 aún no corre, la cita se ve igual.
   const { data: conCupon } = await supabase.from("citas").select("descuento, cupon:cupones(codigo)").eq("id", id).maybeSingle();
   const descuento = (conCupon as { descuento?: number; cupon?: { codigo: string } | null } | null) ?? null;

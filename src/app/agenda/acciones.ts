@@ -16,7 +16,14 @@ async function contexto() {
   if (!user) redirect("/entrar");
   const salon = await salonDelUsuario(supabase, user.id);
   if (!salon) redirect("/alta");
-  return { supabase, salon };
+  return { supabase, user, salon };
+}
+
+// El barbero solo agenda o bloquea en su propia agenda; el encargado, en la de todos.
+async function esSuAgenda(supabase: Awaited<ReturnType<typeof contexto>>["supabase"], salon: { id: string; rol: string }, usuarioId: string, estilistaId: string) {
+  if (salon.rol === "dueno") return true;
+  const { data } = await supabase.from("estilistas").select("id").eq("id", estilistaId).eq("salon_id", salon.id).eq("usuario_id", usuarioId).maybeSingle();
+  return !!data;
 }
 
 const HORA = /^\d{2}:\d{2}$/;
@@ -45,7 +52,8 @@ async function prepararCita(form: FormData) {
   if (dia < hoyLocal()) return { error: "Ese día ya pasó. Elige hoy o un día próximo." };
   if (dia === hoyLocal() && aMinutos(hora) < minutosAhora() - 30) return { error: "Esa hora ya pasó. Elige una hora más tarde." };
 
-  const { supabase, salon } = await contexto();
+  const { supabase, user, salon } = await contexto();
+  if (!(await esSuAgenda(supabase, salon, user.id, estilistaId))) return { error: "Solo puedes agendar en tu propia agenda." };
 
   const { data: estilista } = await supabase
     .from("estilistas")
@@ -194,7 +202,8 @@ export async function crearBloqueo(_: EstadoAgenda, form: FormData): Promise<Est
   if (!HORA.test(desde) || !HORA.test(hasta)) return { error: "Elige las horas." };
   if (aMinutos(hasta) <= aMinutos(desde)) return { error: "La hora final debe ser después de la inicial." };
 
-  const { supabase, salon } = await contexto();
+  const { supabase, user, salon } = await contexto();
+  if (!(await esSuAgenda(supabase, salon, user.id, estilistaId))) return { error: "Solo puedes bloquear horas de tu propia agenda." };
   const inicio = aInstante(dia, desde);
   const fin = aInstante(dia, hasta);
 

@@ -58,6 +58,21 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
     .eq("activo", true)
     .order("creado_en");
   const equipo = (datosEquipo ?? []) as Estilista[];
+  // El barbero solo ve su propia agenda; el encargado puede ver la de cada quien.
+  const esBarbero = salon.rol !== "dueno";
+  const mio = equipo.find((e) => e.usuario_id === user.id);
+
+  if (esBarbero && !mio) {
+    return (
+      <main className="pantalla">
+        <div className="contenido">
+          <h1 className="titulo">Hoy</h1>
+          <p className="aviso aviso-neutro">Tu encargado todavía no liga tu cuenta a tu perfil del equipo. Cuando lo haga, aquí verás tus citas y tu agenda.</p>
+        </div>
+        <BarraBarberia activa="hoy" />
+      </main>
+    );
+  }
 
   if (equipo.length === 0) {
     return (
@@ -69,12 +84,12 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
             Ir a Equipo y horarios
           </Link>
         </div>
-        <BarraBarberia activa="agenda" />
+        <BarraBarberia activa={esBarbero ? "hoy" : "agenda"} />
       </main>
     );
   }
 
-  const estilista = equipo.find((e) => e.id === sp.e) ?? equipo.find((e) => e.usuario_id === user.id) ?? equipo[0];
+  const estilista = esBarbero ? mio! : (equipo.find((e) => e.id === sp.e) ?? mio ?? equipo[0]);
   const desde = aInstante(dia, "00:00");
   const hasta = aInstante(sumarDias(dia, 1), "00:00");
 
@@ -143,12 +158,95 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   const consulta = (d: string) => `/agenda?dia=${d}&e=${estilista.id}`;
   const citaCancelada = sp.cancelada;
 
+  // Barbero: arriba del calendario, sus citas de hoy y las reservas por confirmar.
+  const [{ data: dHoy }, { data: dPorConfirmar }] = esBarbero
+    ? await Promise.all([
+        supabase
+          .from("citas")
+          .select("id, inicio, fin, estado, cliente:clientes(nombre), servicio:servicios(nombre)")
+          .eq("salon_id", salon.id)
+          .eq("estilista_id", estilista.id)
+          .in("estado", ["por_confirmar", "confirmada", "completada"])
+          .gte("inicio", aInstante(hoy, "00:00"))
+          .lt("inicio", aInstante(sumarDias(hoy, 1), "00:00"))
+          .order("inicio"),
+        supabase
+          .from("citas")
+          .select("id, inicio, fin, estado, cliente:clientes(nombre), servicio:servicios(nombre)")
+          .eq("salon_id", salon.id)
+          .eq("estilista_id", estilista.id)
+          .eq("estado", "por_confirmar")
+          .gte("inicio", aInstante(sumarDias(hoy, 1), "00:00"))
+          .order("inicio")
+          .limit(10),
+      ])
+    : [{ data: null }, { data: null }];
+  const citasHoy = (dHoy ?? []) as unknown as Cita[];
+  const porConfirmar = (dPorConfirmar ?? []) as unknown as Cita[];
+  const ahora = Date.now();
+  const filaCita = (c: Cita, conDia = false) => {
+    const hecha = c.estado === "completada";
+    const d = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date(c.inicio));
+    return (
+      <li key={c.id}>
+        <Link href={`/agenda/cita/${c.id}`}>
+          <span className="hora" style={{ color: hecha ? "var(--tinta-400)" : undefined }}>
+            {conDia ? `${etiquetaDia(d).corto} ${etiquetaDia(d).numero}` : horaLocal(c.inicio)}
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: 14, color: hecha ? "var(--tinta-400)" : undefined }}>
+              {c.servicio?.nombre ?? "Cita"} · {c.cliente?.nombre?.split(" ")[0] ?? "Sin cliente"}
+            </strong>
+            <span className="meta">
+              {conDia ? horaLocal(c.inicio) : hecha ? "Completada" : c.estado === "por_confirmar" ? "Por confirmar" : Date.parse(c.fin) < ahora ? "Ya pasó" : "Confirmada"}
+            </span>
+          </span>
+          <Icono nombre="siguiente" tamano={16} />
+        </Link>
+      </li>
+    );
+  };
+  const siguiente = citasHoy.find((c) => c.estado !== "completada" && Date.parse(c.fin) >= ahora);
+
   return (
     <main className="pantalla">
       <div className="contenido">
+        {esBarbero && (
+          <>
+            <div>
+              <h1 className="titulo">Hola, {estilista.nombre.split(" ")[0]}</h1>
+              <p className="subtitulo">{fechaLarga(hoy)}</p>
+            </div>
+            {porConfirmar.length > 0 && (
+              <section className="tarjeta tarjeta-aviso" aria-labelledby="por-confirmar">
+                <h2 id="por-confirmar" className="etiqueta">
+                  {porConfirmar.length === 1 ? "1 reserva por confirmar" : `${porConfirmar.length} reservas por confirmar`}
+                </h2>
+                <ul className="lista-citas">{porConfirmar.map((c) => filaCita(c, true))}</ul>
+              </section>
+            )}
+            <section className="tarjeta" aria-labelledby="citas-hoy">
+              <div className="fila-separada">
+                <h2 id="citas-hoy" className="etiqueta">
+                  {citasHoy.length === 0 ? "Tus citas de hoy" : `Tus citas de hoy · ${citasHoy.length}`}
+                </h2>
+                {siguiente && <span className="meta">Siguiente: {horaLocal(siguiente.inicio)}</span>}
+              </div>
+              {citasHoy.length > 0 ? (
+                <ul className="lista-citas">{citasHoy.map((c) => filaCita(c))}</ul>
+              ) : (
+                <p className="meta" style={{ margin: 0 }}>No tienes citas hoy.</p>
+              )}
+            </section>
+          </>
+        )}
         <div className="fila-separada">
           <div>
-            <h1 className="titulo">Agenda</h1>
+            {esBarbero ? (
+              <h2 className="titulo" style={{ fontSize: 22 }}>Tu agenda</h2>
+            ) : (
+              <h1 className="titulo">Agenda</h1>
+            )}
             <p className="subtitulo">{fechaLarga(dia)}</p>
           </div>
           <div className="fila" style={{ gap: 6 }}>
@@ -179,7 +277,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
           })}
         </nav>
 
-        {equipo.length > 1 && (
+        {!esBarbero && equipo.length > 1 && (
           <nav className="chips-equipo" aria-label="Elegir estilista">
             {equipo.map((e) => (
               <Link key={e.id} href={`/agenda?dia=${dia}&e=${e.id}`} className={`chip${e.id === estilista.id ? " activo" : ""}`}>
@@ -295,7 +393,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
         </div>
 
       </div>
-      <BarraBarberia activa="agenda" />
+      <BarraBarberia activa={esBarbero ? "hoy" : "agenda"} />
     </main>
   );
 }

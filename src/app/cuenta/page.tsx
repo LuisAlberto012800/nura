@@ -155,6 +155,15 @@ async function CuentaBarbero({ salonId, nombre, slug }: { salonId: string; nombr
         </div>
         <ul className="lista-servicios">
           <li>
+            <Link href="/trabajos" className="fila-cliente">
+              <span className="servicio-info">
+                <strong>Mi portafolio</strong>
+                <span className="meta">{trabajos ?? 0} {trabajos === 1 ? "trabajo subido" : "trabajos subidos"} · súbelos con el botón +</span>
+              </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
             <Link href="/cuenta/perfil" className="fila-cliente">
               <span className="servicio-info">
                 <strong>Mi perfil</strong>
@@ -168,15 +177,6 @@ async function CuentaBarbero({ salonId, nombre, slug }: { salonId: string; nombr
               <span className="servicio-info">
                 <strong>Clientes</strong>
                 <span className="meta">Historial, notas y su tipo de cabello</span>
-              </span>
-              <Icono nombre="siguiente" tamano={16} />
-            </Link>
-          </li>
-          <li>
-            <Link href="/trabajos" className="fila-cliente">
-              <span className="servicio-info">
-                <strong>Portafolio</strong>
-                <span className="meta">{trabajos ?? 0} subidos</span>
               </span>
               <Icono nombre="siguiente" tamano={16} />
             </Link>

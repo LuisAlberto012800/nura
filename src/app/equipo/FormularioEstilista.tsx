@@ -13,10 +13,12 @@ export function FormularioEstilista({
   estilista,
   horario,
   esSugerido,
+  soloHorario = false,
 }: {
   estilista: Estilista;
   horario: DiaHorario[];
   esSugerido: boolean;
+  soloHorario?: boolean;
 }) {
   const { estado, enviar, enviando } = useFormulario<EstadoEquipo>(guardarEstilista, {});
   const [dias, setDias] = useState(horario);
@@ -40,7 +42,9 @@ export function FormularioEstilista({
     <form ref={formulario} onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <input type="hidden" name="id" value={estilista.id} />
       <input type="hidden" name="confirmar" ref={confirmar} defaultValue="" />
+      {soloHorario && <input type="hidden" name="solo_horario" value="si" />}
 
+      {!soloHorario && (
       <section className="tarjeta" aria-labelledby="datos">
         <h2 id="datos" className="etiqueta">Datos</h2>
         <label className="campo">
@@ -59,9 +63,10 @@ export function FormularioEstilista({
         </label>
         <CampoAcerca inicial={estilista.acerca} ajeno />
       </section>
+      )}
 
       <section className="tarjeta" aria-labelledby="horario">
-        <h2 id="horario" className="etiqueta">Horario de la semana</h2>
+        <h2 id="horario" className="etiqueta">{soloHorario ? "Mi horario" : "Horario de la semana"}</h2>
         {esSugerido && (
           <p className="aviso aviso-azul" style={{ margin: 0 }}>
             Te dejamos un horario de ejemplo. Ajústalo y toca Guardar.
@@ -123,7 +128,7 @@ export function FormularioEstilista({
       {estado.ok && <p className="aviso aviso-azul" role="status">Guardado.</p>}
 
       <button className="btn" type="submit" disabled={enviando}>
-        {enviando ? "Guardando…" : "Guardar"}
+        {enviando ? "Guardando…" : soloHorario ? "Guardar horario" : "Guardar"}
       </button>
 
       {conflictos && (

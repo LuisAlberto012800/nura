@@ -65,6 +65,9 @@ export default async function Unirme() {
           <Link href="/alta" className="meta" style={{ color: "var(--accion-500)", fontWeight: 700, textDecoration: "none" }}>
             Mejor doy de alta mi propia barbería
           </Link>
+          <Link href="/alta?tipo=independiente" className="meta" style={{ color: "var(--accion-500)", fontWeight: 700, textDecoration: "none" }}>
+            Trabajo por mi cuenta (barbero independiente)
+          </Link>
           <form action={salir}>
             <button type="submit" className="btn btn-texto" style={{ color: "var(--tinta-600)" }}>
               Cerrar sesión

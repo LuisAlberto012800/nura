@@ -60,8 +60,10 @@ export async function crearEstilista(_: EstadoEquipo, form: FormData): Promise<E
 // Guarda los datos del estilista y su horario de la semana.
 export async function guardarEstilista(_: EstadoEquipo, form: FormData): Promise<EstadoEquipo> {
   const id = String(form.get("id") ?? "");
+  // Desde "Mi perfil" el encargado o el barbero independiente cambia solo su horario.
+  const soloHorario = form.get("solo_horario") === "si";
   const datos = leerDatos(form);
-  const error = validar(datos);
+  const error = soloHorario ? null : validar(datos);
   if (error) return { error };
 
   const filas: { dia: number; inicio: string; fin: string }[] = [];
@@ -103,11 +105,16 @@ export async function guardarEstilista(_: EstadoEquipo, form: FormData): Promise
     }
   }
 
-  const cambiar = (campos: Record<string, unknown>) => supabase.from("estilistas").update(campos).eq("id", id).eq("salon_id", salon.id);
-  let { error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades, acerca: datos.acerca });
-  // Sin la actualización 0011 todavía no existe "acerca": se guarda lo demás.
-  if (errorDatos) ({ error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades }));
-  if (errorDatos) return { error: "No pudimos guardar los datos. Intenta de nuevo." };
+  // Los horarios solo los cambia el encargado (en un equipo, el barbero no).
+  if (salon.rol !== "dueno") return { error: "Tu horario lo pone el encargado de tu barbería." };
+
+  if (!soloHorario) {
+    const cambiar = (campos: Record<string, unknown>) => supabase.from("estilistas").update(campos).eq("id", id).eq("salon_id", salon.id);
+    let { error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades, acerca: datos.acerca });
+    // Sin la actualización 0011 todavía no existe "acerca": se guarda lo demás.
+    if (errorDatos) ({ error: errorDatos } = await cambiar({ nombre: datos.nombre, especialidades: datos.especialidades }));
+    if (errorDatos) return { error: "No pudimos guardar los datos. Intenta de nuevo." };
+  }
 
   // El horario se reemplaza completo: se borra el anterior y se escribe el nuevo.
   const { error: errorBorrar } = await supabase.from("horarios").delete().eq("estilista_id", id).eq("salon_id", salon.id);

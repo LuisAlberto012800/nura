@@ -13,8 +13,10 @@ const LADO_A: { clave: Pestana; texto: string; href: string; icono: NombreIcono 
 const PORTAFOLIO: (typeof LADO_A)[number] = { clave: "portafolio", texto: "Portafolio", href: "/trabajos", icono: "descubrir" };
 const CUENTA: (typeof LADO_A)[number] = { clave: "cuenta", texto: "Cuenta", href: "/cuenta", icono: "cuenta" };
 
-// Barra inferior de la barbería: Hoy, Agenda, subir trabajo, Portafolio y
-// "Menú" (encargado) o "Cuenta" (barbero). Clientes vive dentro de Menú/Cuenta.
+// Barra inferior de la barbería.
+// Encargado: Hoy, Agenda, subir trabajo, Portafolio y Menú.
+// Barbero: Hoy (sus citas y su agenda en una sola pantalla), subir trabajo y
+// Cuenta (ahí están su portafolio, clientes y perfil).
 export async function BarraBarberia({ activa }: { activa: Pestana }) {
   const { salon } = await contextoBarberia();
   const enlace = (p: (typeof LADO_A)[number]) => (
@@ -23,22 +25,35 @@ export async function BarraBarberia({ activa }: { activa: Pestana }) {
       {p.texto}
     </Link>
   );
+  const subir = (
+    <Link href="/subir" aria-label="Subir trabajo" aria-current={activa === "subir" ? "page" : undefined}>
+      <span className="central">
+        <Icono nombre="mas" tamano={26} grosor={2.4} />
+      </span>
+    </Link>
+  );
+  if (salon.rol !== "dueno") {
+    const enHoy = activa === "hoy" || activa === "agenda";
+    const enCuenta = activa === "cuenta" || activa === "clientes" || activa === "portafolio";
+    return (
+      <>
+        <ChipSupervisor vista="barbero" />
+        <nav className="barra barra-tres" aria-label="Secciones">
+          {enlace({ clave: enHoy ? activa : "hoy", texto: "Hoy", href: "/agenda", icono: "hoy" })}
+          {subir}
+          {enlace({ ...CUENTA, clave: enCuenta ? activa : "cuenta" })}
+        </nav>
+      </>
+    );
+  }
   return (
     <>
-    <ChipSupervisor vista={salon.rol === "dueno" ? "encargado" : "barbero"} />
+    <ChipSupervisor vista="encargado" />
     <nav className="barra" aria-label="Secciones">
       {LADO_A.map(enlace)}
-      <Link href="/subir" aria-label="Subir trabajo" aria-current={activa === "subir" ? "page" : undefined}>
-        <span className="central">
-          <Icono nombre="mas" tamano={26} grosor={2.4} />
-        </span>
-      </Link>
+      {subir}
       {enlace(PORTAFOLIO)}
-      {salon.rol === "dueno" ? (
-        <MenuEncargado nombre={salon.nombre} slug={salon.slug} activa={activa === "cuenta" || activa === "clientes"} />
-      ) : (
-        enlace({ ...CUENTA, clave: activa === "clientes" ? "clientes" : "cuenta" })
-      )}
+      <MenuEncargado nombre={salon.nombre} slug={salon.slug} activa={activa === "cuenta" || activa === "clientes"} />
     </nav>
     </>
   );
