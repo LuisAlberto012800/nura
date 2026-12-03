@@ -14,6 +14,7 @@ export function BotonSeguir({
   seguidores,
   volver,
   nombre,
+  extra,
 }: {
   salonId: string;
   estilistaId?: string | null;
@@ -21,6 +22,7 @@ export function BotonSeguir({
   seguidores: number;
   volver: string;
   nombre: string;
+  extra?: React.ReactNode;
 }) {
   const router = useRouter();
   const [sigo, setSigo] = useState(siguiendo);
@@ -59,6 +61,7 @@ export function BotonSeguir({
       <span className="seguidores">
         <strong>{total.toLocaleString("es-MX")}</strong> {total === 1 ? "seguidor" : "seguidores"}
       </span>
+      {extra}
       {error && (
         <span className="aviso aviso-error" role="alert" style={{ margin: 0, width: "100%" }}>
           {error}

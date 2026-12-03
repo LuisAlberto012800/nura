@@ -6,7 +6,7 @@ import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { CATEGORIAS } from "@/lib/formato";
+import { CATEGORIAS, cabellosGuardados } from "@/lib/formato";
 import { TarjetaTrabajo } from "@/components/TarjetaTrabajo";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 import { COOKIE_CERCA, km, leerCerca, textoDistancia } from "@/lib/distancia";
@@ -51,9 +51,9 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   // Se ve sin cuenta: la cuenta solo se pide al reservar.
   const cerca = leerCerca((await cookies()).get(COOKIE_CERCA)?.value);
 
-  // El tipo de cabello guardado en "Tú" es el filtro por defecto.
-  const guardado = user?.user_metadata?.cabello as string | undefined;
-  const cabello = sp.cabello === "todos" ? undefined : (sp.cabello ?? guardado);
+  // Los tipos de cabello guardados en "Mi perfil" son el filtro por defecto.
+  const guardados = cabellosGuardados(user?.user_metadata);
+  const filtro: string[] = sp.cabello === "todos" ? [] : sp.cabello ? [sp.cabello].filter((c) => CABELLOS.some((x) => x.valor === c)) : guardados;
   const servicio = CATEGORIAS.some((c) => c.valor === sp.servicio) ? sp.servicio : undefined;
   const q = (sp.q ?? "").trim().slice(0, 60);
 
@@ -63,7 +63,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     .eq("publicado", true)
     .order("creado_en", { ascending: false })
     .limit(q || cerca ? 150 : 40);
-  if (cabello && CABELLOS.some((c) => c.valor === cabello)) consulta = consulta.eq("tipo_cabello", cabello);
+  if (filtro.length) consulta = consulta.in("tipo_cabello", filtro);
   if (servicio) consulta = consulta.eq("categoria", servicio);
   const buscaNombres = q.length >= 2;
   const [{ data }, { data: dUbicaciones }, { data: dSalones }, { data: dBarberos }] = await Promise.all([
@@ -125,12 +125,12 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
   const enlace = (cambios: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const final = { cabello: sp.cabello ?? (guardado ? guardado : undefined), servicio, q: q || undefined, ...cambios };
+    const final = { cabello: sp.cabello, servicio, q: q || undefined, ...cambios };
     Object.entries(final).forEach(([k, v]) => v && p.set(k, v));
     const cadena = p.toString();
     return cadena ? `/inicio?${cadena}` : "/inicio";
   };
-  const textoCabello = CABELLOS.find((c) => c.valor === cabello)?.texto;
+  const textoCabello = filtro.map((v) => CABELLOS.find((c) => c.valor === v)?.texto).filter(Boolean).join(" o ");
 
   return (
     <main className="pantalla">
@@ -153,11 +153,11 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
         </form>
 
         <nav className="chips-equipo" aria-label="Filtrar">
-          <Link href={enlace({ cabello: "todos", servicio: undefined })} className={`chip${!cabello && !servicio ? " activo" : ""}`}>
+          <Link href={enlace({ cabello: "todos", servicio: undefined })} className={`chip${!filtro.length && !servicio ? " activo" : ""}`}>
             Todos
           </Link>
           {CABELLOS.map((c) => (
-            <Link key={c.valor} href={enlace({ cabello: cabello === c.valor ? "todos" : c.valor })} className={`chip${cabello === c.valor ? " activo" : ""}`}>
+            <Link key={c.valor} href={enlace({ cabello: filtro.length === 1 && filtro[0] === c.valor ? "todos" : c.valor })} className={`chip${filtro.includes(c.valor) ? " activo" : ""}`}>
               {c.texto}
             </Link>
           ))}
@@ -249,13 +249,13 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           <div className="tarjeta vacio">
             <Espejo tamano={44} />
             <strong>
-              {q ? `No encontramos trabajos para “${q}”.` : cabello || servicio ? "Todavía no hay trabajos con esos filtros." : "Todavía no hay trabajos publicados."}
+              {q ? `No encontramos trabajos para “${q}”.` : filtro.length || servicio ? "Todavía no hay trabajos con esos filtros." : "Todavía no hay trabajos publicados."}
             </strong>
             <p>
               Estamos sumando barberías y estéticas de Guadalajara. Muy pronto vas a ver aquí trabajos reales cerca de ti, con
               su precio y quién los hizo.
             </p>
-            {(cabello || servicio || q) && (
+            {(filtro.length || servicio || q) && (
               <Link href="/inicio?cabello=todos" className="btn btn-sec">
                 Ver todos
               </Link>

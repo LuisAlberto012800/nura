@@ -3,17 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { CABELLOS } from "@/lib/formato";
 
-const CABELLOS = ["lacio", "ondulado", "rizado", "afro"];
+export type EstadoCabello = { ok?: boolean; error?: string };
 
-// Guarda el tipo de cabello de la clienta: su inicio muestra eso primero.
-export async function guardarCabello(form: FormData) {
-  const cabello = String(form.get("cabello") ?? "");
-  if (!CABELLOS.includes(cabello)) return;
+// Guarda uno o varios tipos de cabello: el inicio muestra esos trabajos primero.
+export async function guardarCabellos(_: EstadoCabello, form: FormData): Promise<EstadoCabello> {
+  const validos = CABELLOS.map((c) => c.valor as string);
+  const cabellos = form
+    .getAll("cabello")
+    .map(String)
+    .filter((c, i, a) => validos.includes(c) && a.indexOf(c) === i);
   const supabase = await crearClienteServidor();
-  await supabase.auth.updateUser({ data: { cabello } });
-  revalidatePath("/tu");
+  const { error } = await supabase.auth.updateUser({ data: { cabellos, cabello: cabellos[0] ?? null } });
+  if (error) return { error: "No pudimos guardar. Intenta de nuevo." };
+  revalidatePath("/tu", "layout");
   revalidatePath("/inicio");
+  return { ok: true };
 }
 
 export async function salir() {

@@ -5,17 +5,11 @@ import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { guardarCabello, salir } from "./acciones";
+import { salir } from "./acciones";
+import { cabellosGuardados, textoCabello } from "@/lib/formato";
 
 export const metadata = { title: "Tú · Nura" };
 export const dynamic = "force-dynamic";
-
-const CABELLOS = [
-  { valor: "lacio", texto: "Lacio", nota: "Cae recto" },
-  { valor: "ondulado", texto: "Ondulado", nota: "Forma una S suelta" },
-  { valor: "rizado", texto: "Rizado", nota: "Espiral definida" },
-  { valor: "afro", texto: "Afro", nota: "Rizo cerrado" },
-];
 
 export default async function Tu() {
   if (!supabaseConfigurado) return <SinConfigurar />;
@@ -25,7 +19,7 @@ export default async function Tu() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const cabello = user.user_metadata?.cabello as string | undefined;
+  const cabellos = cabellosGuardados(user.user_metadata);
   const nombre = (user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Tú") as string;
 
   return (
@@ -43,23 +37,17 @@ export default async function Tu() {
           </div>
         </div>
 
-        <section className="tarjeta" aria-labelledby="mi-cabello">
-          <h2 id="mi-cabello" className="etiqueta">Mi cabello</h2>
-          <p className="meta" style={{ margin: 0 }}>Tu inicio muestra primero trabajos en cabello como el tuyo.</p>
-          <div className="opciones-cabello">
-            {CABELLOS.map((c) => (
-              <form key={c.valor} action={guardarCabello}>
-                <input type="hidden" name="cabello" value={c.valor} />
-                <button type="submit" className={`opcion-cabello${cabello === c.valor ? " activo" : ""}`} aria-pressed={cabello === c.valor}>
-                  <strong>{c.texto}</strong>
-                  <span>{c.nota}</span>
-                </button>
-              </form>
-            ))}
-          </div>
-        </section>
-
         <ul className="filas-iconos">
+          <li>
+            <Link href="/tu/perfil">
+              <Icono nombre="usuario" tamano={20} />
+              <span>
+                Mi perfil
+                <small>{cabellos.length ? `Mi cabello: ${cabellos.map((c) => textoCabello(c)).join(", ").toLowerCase()}` : "Marca tu tipo de cabello"}</small>
+              </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
           <li>
             <Link href="/tu/guardados">
               <Icono nombre="corazon" tamano={20} />

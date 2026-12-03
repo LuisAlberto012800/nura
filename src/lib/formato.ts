@@ -61,3 +61,10 @@ export function enlaceWhatsApp(telefono: string, texto?: string): string {
 export function telefonoTexto(t: string): string {
   return t.length === 10 ? `${t.slice(0, 2)} ${t.slice(2, 6)} ${t.slice(6)}` : t;
 }
+
+// Tipos de cabello guardados en la cuenta: varios ("cabellos") o uno de antes ("cabello").
+export function cabellosGuardados(meta: Record<string, unknown> | undefined | null): string[] {
+  const validos = CABELLOS.map((c) => c.valor as string);
+  const lista = Array.isArray(meta?.cabellos) ? (meta!.cabellos as unknown[]) : meta?.cabello ? [meta.cabello] : [];
+  return lista.map(String).filter((c, i, a) => validos.includes(c) && a.indexOf(c) === i);
+}
