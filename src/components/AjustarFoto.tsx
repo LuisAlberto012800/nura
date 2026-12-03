@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Cargador } from "./Cargador";
 
 type Punto = { x: number; y: number };
 const ZOOM_MAX = 4;
@@ -185,7 +186,11 @@ export function AjustarFoto({
             aria-hidden="true"
           />
         )}
-        {!fuente && !error && <span className="ajustar-cargando">Abriendo foto…</span>}
+        {!fuente && !error && (
+          <span className="ajustar-cargando" style={{ ["--ink" as string]: "#FBF7F2", ["--accent" as string]: "#F29466" }}>
+            <Cargador tamano={72} etiqueta="Abriendo foto" />
+          </span>
+        )}
       </div>
 
       <div className="ajustar-pie">

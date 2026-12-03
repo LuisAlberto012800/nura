@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Icono } from "./Iconos";
 import { Ventana } from "./Ventana";
 import { AjustarFoto } from "./AjustarFoto";
+import { Cargador } from "./Cargador";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
@@ -101,7 +102,11 @@ export function FotoSubible({
         <span className="insignia-camara" aria-hidden="true">
           <Icono nombre="camara" tamano={16} />
         </span>
-        {subiendo && <span className="cargando">Subiendo…</span>}
+        {subiendo && (
+          <span className="cargando">
+            <Cargador tamano={esPerfil ? 44 : 64} velocidad={0.7} etiqueta="Subiendo foto" />
+          </span>
+        )}
       </button>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={elegir} />
       {porAjustar && (

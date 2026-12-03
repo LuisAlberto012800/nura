@@ -1064,3 +1064,17 @@ a.cupon { color: inherit; text-decoration: none; }
 .ajustar-pie p { margin: 0; font-size: 13px; color: #CDB49A; text-align: center; }
 .ajustar-zoom { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 360px; font-size: 20px; font-weight: 700; color: #E6D7C6; }
 .ajustar-zoom input { flex: 1; accent-color: #DE6A36; height: 32px; }
+
+/* ---------- Pantalla de carga: el espejo se traza y la cuenta cae ---------- */
+.lg-dd .p { stroke-dasharray: 100 120; animation: lg-dd-p calc(2.8s * var(--s, 1)) ease-in-out infinite; }
+.lg-dd .d { animation: lg-dd-d calc(2.8s * var(--s, 1)) infinite; }
+@keyframes lg-dd-p { 0% { stroke-dashoffset: 106; } 30%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -106; } }
+@keyframes lg-dd-d {
+  0%, 28% { transform: translateY(-240px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  44% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.1, .5, .5, 1); }
+  50% { transform: translateY(-30px); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  55%, 78% { transform: translateY(0); opacity: 1; }
+  92%, 100% { transform: translateY(0); opacity: 0; }
+}
+.pantalla-carga { min-height: 100dvh; display: grid; place-items: center; background: var(--superficie-100); padding: 24px; }
+.cargando .lg-dd { --ink: #fff; --accent: #F29466; }
