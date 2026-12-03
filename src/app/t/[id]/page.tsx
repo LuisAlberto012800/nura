@@ -65,13 +65,16 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
   // Productos usados (llegan con la actualización 0012; sin ella no se muestran).
   const { data: dProductos } = await supabase.from("trabajos").select("productos").eq("id", t.id).maybeSingle();
   const productos = ((dProductos as { productos?: string[] } | null)?.productos ?? []).filter(Boolean);
+  // Segunda foto (otro ángulo); llega con la actualización 0013.
+  const { data: dExtra } = await supabase.from("trabajos").select("foto_extra").eq("id", t.id).maybeSingle();
+  const fotoExtra = (dExtra as { foto_extra?: string | null } | null)?.foto_extra ?? null;
   const nivel = medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion);
   const que = t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria) ?? "Trabajo";
   const reservar = `/b/${t.salon.slug}/reservar?${new URLSearchParams({ ...(t.servicio ? { servicio: t.servicio.id } : {}), ...(t.estilista ? { e: t.estilista.id } : {}) })}`;
 
   return (
     <main className="pantalla detalle-trabajo">
-      <div className={`fotos-detalle${t.foto_antes ? " doble" : ""}`}>
+      <div className={`fotos-detalle${t.foto_antes || fotoExtra ? " doble" : ""}`}>
         {t.foto_antes && (
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,6 +87,12 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
           <img src={t.foto_despues} alt={`${que}, después`} />
           {t.foto_antes && <figcaption className="despues">Después</figcaption>}
         </figure>
+        {fotoExtra && (
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fotoExtra} alt={`${que}, otra foto`} />
+          </figure>
+        )}
         <div className="sobre-fotos">
           <Regresar respaldo={`/b/${t.salon.slug}`} clase="boton-redondo sobre-foto" />
           <BotonGuardar trabajoId={t.id} salonId={t.salon_id} guardado={!!guardado} volver={`/t/${t.id}`} />

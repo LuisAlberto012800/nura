@@ -42,8 +42,11 @@ export function FormularioTrabajo({
   const [enTransicion, iniciar] = useTransition();
   const inicial = citas.find((c) => c.id === citaInicial);
 
+  // Una o dos fotos. La primera es el resultado; la segunda puede ser otro
+  // ángulo o, si lo marcan, el antes.
   const [despues, setDespues] = useState<Foto | null>(null);
-  const [antes, setAntes] = useState<Foto | null>(null);
+  const [segunda, setSegunda] = useState<Foto | null>(null);
+  const [esAntes, setEsAntes] = useState(false);
   const [citaId, setCitaId] = useState(inicial?.id ?? "");
   const [servicioId, setServicioId] = useState(inicial?.servicio_id ?? servicios[0]?.id ?? "");
   const [estilistaId, setEstilistaId] = useState(inicial?.estilista_id ?? estilistaPropio ?? equipo[0]?.id ?? "");
@@ -53,7 +56,7 @@ export function FormularioTrabajo({
   const [subiendo, setSubiendo] = useState(false);
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
   const entradaDespues = useRef<HTMLInputElement>(null);
-  const entradaAntes = useRef<HTMLInputElement>(null);
+  const entradaSegunda = useRef<HTMLInputElement>(null);
 
   const servicio = servicios.find((s) => s.id === servicioId);
   const cita = citas.find((c) => c.id === citaId);
@@ -67,10 +70,25 @@ export function FormularioTrabajo({
     if (c.cliente_cabello) setCabello(c.cliente_cabello);
   };
 
-  const tomarFoto = (e: React.ChangeEvent<HTMLInputElement>, guardar: (f: Foto | null) => void) => {
+  const aFoto = (archivo: File): Foto => ({ archivo, vista: URL.createObjectURL(archivo) });
+  // En la primera se pueden elegir dos de una vez; más de dos no se toman.
+  const tomarPrincipal = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivos = [...(e.target.files ?? [])].slice(0, 2);
+    e.target.value = "";
+    if (!archivos[0]) return;
+    setDespues(aFoto(archivos[0]));
+    if (archivos[1]) setSegunda(aFoto(archivos[1]));
+  };
+  const tomarSegunda = (e: React.ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0];
-    if (!archivo) return;
-    guardar({ archivo, vista: URL.createObjectURL(archivo) });
+    e.target.value = "";
+    if (archivo) setSegunda(aFoto(archivo));
+  };
+  const quitarPrincipal = () => {
+    // Si se quita la principal, la segunda pasa a ser la principal.
+    setDespues(segunda);
+    setSegunda(null);
+    setEsAntes(false);
   };
 
   const subir = async (foto: Foto) => {
@@ -82,7 +100,7 @@ export function FormularioTrabajo({
     return `${SUPABASE_URL}/storage/v1/object/public/trabajos/${ruta}`;
   };
 
-  const faltante = !despues ? "Falta la foto de después" : !servicio ? "Falta el servicio" : !cabello ? "Falta el tipo de cabello" : colonia.trim().length < 2 ? "Falta la colonia" : null;
+  const faltante = !despues ? "Falta la foto del trabajo" : !servicio ? "Falta el servicio" : !cabello ? "Falta el tipo de cabello" : colonia.trim().length < 2 ? "Falta la colonia" : null;
 
   const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -92,7 +110,7 @@ export function FormularioTrabajo({
     try {
       const datos = new FormData(e.currentTarget);
       datos.set("foto_despues", await subir(despues));
-      if (antes) datos.set("foto_antes", await subir(antes));
+      if (segunda) datos.set(esAntes ? "foto_antes" : "foto_extra", await subir(segunda));
       iniciar(() => despachar(datos));
     } catch {
       setErrorLocal("No se pudo subir la foto. Revisa tu internet e intenta de nuevo.");
@@ -112,36 +130,76 @@ export function FormularioTrabajo({
       <input type="hidden" name="tipo_cabello" value={cabello} />
       <input type="hidden" name="muestra_cara" value={cara ? "si" : "no"} />
 
-      <div className="fotos-subir">
-        <button type="button" className={`foto-subir${antes ? " con-foto" : ""}`} onClick={() => entradaAntes.current?.click()}>
-          {antes ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={antes.vista} alt="Foto de antes" />
-          ) : (
-            <>
-              <Icono nombre="mas" tamano={22} />
-              <strong>Antes</strong>
-              <small>opcional</small>
-            </>
-          )}
-          {antes && <span className="etiqueta-foto">Antes</span>}
-        </button>
-        <button type="button" className={`foto-subir requerida${despues ? " con-foto" : ""}`} onClick={() => entradaDespues.current?.click()}>
-          {despues ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={despues.vista} alt="Foto de después" />
-          ) : (
-            <>
-              <Icono nombre="camara" tamano={26} />
-              <strong>Después</strong>
-              <small>toca para tomarla</small>
-            </>
-          )}
-          {despues && <span className="etiqueta-foto despues">Después</span>}
-        </button>
-        <input ref={entradaDespues} type="file" accept="image/*" hidden onChange={(e) => tomarFoto(e, setDespues)} />
-        <input ref={entradaAntes} type="file" accept="image/*" hidden onChange={(e) => tomarFoto(e, setAntes)} />
-      </div>
+      <section className="fotos-dos-bloque" aria-label="Fotos del trabajo">
+        <div className="fotos-dos">
+          <div className={`foto-subir principal requerida${despues ? " con-foto" : ""}`}>
+            <button type="button" className="foto-subir-toque" onClick={() => entradaDespues.current?.click()} aria-label={despues ? "Cambiar la foto principal" : "Agregar fotos"}>
+              {despues ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={despues.vista} alt="Foto principal del trabajo" />
+              ) : (
+                <>
+                  <Icono nombre="camara" tamano={26} />
+                  <strong>Foto del trabajo</strong>
+                  <small>toca para tomarla</small>
+                </>
+              )}
+            </button>
+            {despues && segunda && esAntes && <span className="etiqueta-foto despues">Después</span>}
+            {despues && (
+              <button type="button" className="quitar-foto" aria-label="Quitar esta foto" onClick={quitarPrincipal}>
+                <Icono nombre="cerrar" tamano={14} grosor={2.6} />
+              </button>
+            )}
+          </div>
+          <div className={`foto-subir principal${segunda ? " con-foto" : ""}`}>
+            <button
+              type="button"
+              className="foto-subir-toque"
+              onClick={() => (despues ? entradaSegunda : entradaDespues).current?.click()}
+              aria-label={segunda ? "Cambiar la segunda foto" : "Agregar otra foto"}
+            >
+              {segunda ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={segunda.vista} alt={esAntes ? "Foto de antes" : "Otra foto del trabajo"} />
+              ) : (
+                <>
+                  <Icono nombre="mas" tamano={22} />
+                  <strong>Otra foto</strong>
+                  <small>opcional</small>
+                </>
+              )}
+            </button>
+            {segunda && esAntes && <span className="etiqueta-foto">Antes</span>}
+            {segunda && (
+              <button
+                type="button"
+                className="quitar-foto"
+                aria-label="Quitar esta foto"
+                onClick={() => {
+                  setSegunda(null);
+                  setEsAntes(false);
+                }}
+              >
+                <Icono nombre="cerrar" tamano={14} grosor={2.6} />
+              </button>
+            )}
+          </div>
+        </div>
+        <input ref={entradaDespues} type="file" accept="image/*" multiple hidden onChange={tomarPrincipal} />
+        <input ref={entradaSegunda} type="file" accept="image/*" hidden onChange={tomarSegunda} />
+        {segunda ? (
+          <label className="fila-separada interruptor-fila">
+            <span>
+              <strong>La segunda es el antes</strong>
+              <small>Actívalo solo si es una foto de cómo llegó.</small>
+            </span>
+            <input type="checkbox" className="interruptor-check" checked={esAntes} onChange={(e) => setEsAntes(e.target.checked)} />
+          </label>
+        ) : (
+          <p className="meta" style={{ margin: 0, fontSize: 12 }}>Hasta 2 fotos. No hace falta un antes y un después.</p>
+        )}
+      </section>
 
       {citas.length > 0 && (
         <section className="tarjeta" aria-labelledby="de-que-cita">
@@ -220,7 +278,7 @@ export function FormularioTrabajo({
       </section>
 
       <p className="meta" style={{ margin: 0, fontSize: 12 }}>
-        Sin la foto de después, el servicio, el tipo de cabello y la colonia, el trabajo no se publica. Es lo que hace que aparezca a quien tiene un cabello como el de tu cliente.
+        Sin la foto del trabajo, el servicio, el tipo de cabello y la colonia, el trabajo no se publica. Es lo que hace que aparezca a quien tiene un cabello como el de tu cliente.
       </p>
 
       {error && <p className="aviso aviso-error" role="alert">{error}</p>}

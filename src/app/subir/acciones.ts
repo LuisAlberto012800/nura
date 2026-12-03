@@ -14,6 +14,7 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
   const { supabase, salon } = await contextoBarberia();
   const fotoDespues = String(form.get("foto_despues") ?? "");
   const fotoAntes = String(form.get("foto_antes") ?? "") || null;
+  const fotoExtra = String(form.get("foto_extra") ?? "") || null;
   const servicioId = String(form.get("servicio_id") ?? "");
   const cabello = String(form.get("tipo_cabello") ?? "");
   const colonia = String(form.get("colonia") ?? "").trim();
@@ -28,8 +29,10 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
     .slice(0, 8);
 
   // Las fotos solo pueden venir de la carpeta de este salón.
-  if (!fotoDespues.startsWith(carpeta(salon.id))) return { error: "Sube la foto de después." };
+  if (!fotoDespues.startsWith(carpeta(salon.id))) return { error: "Sube la foto del trabajo." };
   if (fotoAntes && !fotoAntes.startsWith(carpeta(salon.id))) return { error: "La foto de antes no se subió bien. Vuelve a elegirla." };
+  if (fotoExtra && !fotoExtra.startsWith(carpeta(salon.id))) return { error: "La segunda foto no se subió bien. Vuelve a elegirla." };
+  if (fotoAntes && fotoExtra) return { error: "Un trabajo lleva máximo 2 fotos." };
   if (!CABELLOS.some((c) => c.valor === cabello)) return { error: "Elige el tipo de cabello." };
   if (colonia.length < 2) return { error: "Escribe la colonia." };
 
@@ -65,9 +68,10 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
       muestra_cara: muestraCara,
       publicado: !muestraCara,
   };
-  let { data, error } = await supabase.from("trabajos").insert(productos.length ? { ...fila, productos } : fila).select("id").single();
-  // Sin la actualización 0012 todavía no existen los productos: se guarda el resto.
-  if (error && productos.length) ({ data, error } = await supabase.from("trabajos").insert(fila).select("id").single());
+  const extras: Record<string, unknown> = { ...(productos.length ? { productos } : {}), ...(fotoExtra ? { foto_extra: fotoExtra } : {}) };
+  let { data, error } = await supabase.from("trabajos").insert({ ...fila, ...extras }).select("id").single();
+  // Sin las actualizaciones 0012 o 0013 todavía no existen productos o segunda foto: se guarda el resto.
+  if (error && Object.keys(extras).length) ({ data, error } = await supabase.from("trabajos").insert(fila).select("id").single());
   if (error || !data) return { error: "No pudimos guardar el trabajo. Intenta de nuevo." };
 
   if (clienteId) {

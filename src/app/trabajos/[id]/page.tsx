@@ -55,6 +55,9 @@ export default async function DetalleTrabajo({ params, searchParams }: { params:
   ]);
   if (!data) notFound();
   const t = data as unknown as Trabajo;
+  // Segunda foto (otro ángulo); llega con la actualización 0013.
+  const { data: dExtra } = await supabase.from("trabajos").select("foto_extra").eq("id", t.id).maybeSingle();
+  const fotoExtra = (dExtra as { foto_extra?: string | null } | null)?.foto_extra ?? null;
   const enlace = conf ? `${await urlBase()}/confirmar/${conf.token}` : null;
   const primerNombre = t.cliente?.nombre.split(" ")[0];
   const mensaje = `Hola${primerNombre ? ` ${primerNombre}` : ""}, subí tu ${t.servicio?.nombre.toLowerCase() ?? "trabajo"} a Nura. ¿Lo confirmas? Es un toque: ${enlace}`;
@@ -76,7 +79,7 @@ export default async function DetalleTrabajo({ params, searchParams }: { params:
           </p>
         )}
 
-        <div className={`foto-trabajo${t.foto_antes ? " doble" : ""}`}>
+        <div className={`foto-trabajo${t.foto_antes || fotoExtra ? " doble" : ""}`}>
           {t.foto_antes && (
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,6 +92,12 @@ export default async function DetalleTrabajo({ params, searchParams }: { params:
             <img src={t.foto_despues ?? ""} alt="Después" />
             {t.foto_antes && <figcaption>Después</figcaption>}
           </figure>
+          {fotoExtra && (
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={fotoExtra} alt="Otra foto" />
+            </figure>
+          )}
         </div>
 
         <div className="fila-separada" style={{ alignItems: "flex-start" }}>

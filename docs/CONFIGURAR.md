@@ -40,6 +40,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0010_tarjeta_lealtad.sql` | Tarjeta de lealtad: sellos por asistencia y beneficios que el encargado elige |
 | `0011_acerca_de_mi.sql` | "Acerca de mí" del barbero (su carrera, especialidades y cursos) en lugar de años de oficio |
 | `0012_productos_del_trabajo.sql` | Productos usados en cada trabajo (opcional al subirlo); salen en búsquedas y en el trabajo |
+| `0013_segunda_foto.sql` | Hasta 2 fotos por trabajo sin necesidad de antes y después |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 
