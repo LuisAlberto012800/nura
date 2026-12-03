@@ -62,6 +62,9 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
   if (!t || !t.salon) notFound();
   // ¿Ya lo guardó? (si falta la migración 0009, simplemente no se marca)
   const { data: guardado } = user ? await supabase.from("guardados").select("id").eq("trabajo_id", t.id).maybeSingle() : { data: null };
+  // Productos usados (llegan con la actualización 0012; sin ella no se muestran).
+  const { data: dProductos } = await supabase.from("trabajos").select("productos").eq("id", t.id).maybeSingle();
+  const productos = ((dProductos as { productos?: string[] } | null)?.productos ?? []).filter(Boolean);
   const nivel = medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion);
   const que = t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria) ?? "Trabajo";
   const reservar = `/b/${t.salon.slug}/reservar?${new URLSearchParams({ ...(t.servicio ? { servicio: t.servicio.id } : {}), ...(t.estilista ? { e: t.estilista.id } : {}) })}`;
@@ -116,6 +119,19 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
             <strong>{t.colonia}</strong>
           </div>
         </div>
+
+        {productos.length > 0 && (
+          <div className="productos-trabajo">
+            <span className="etiqueta">Productos utilizados</span>
+            <div className="fila" style={{ gap: 6, flexWrap: "wrap" }}>
+              {productos.map((p) => (
+                <span key={p} className="pastilla">
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <Link href={t.estilista ? `/b/${t.salon.slug}/e/${t.estilista.id}` : `/b/${t.salon.slug}`} className="fila-autor">
           {t.estilista?.foto_url ? (

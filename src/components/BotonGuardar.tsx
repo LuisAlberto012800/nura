@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { alternarGuardado } from "@/app/social/acciones";
 
-// Corazón para guardar un trabajo en "Mis guardados".
+// Estrella para guardar un trabajo en "Mis favoritos".
 export function BotonGuardar({ trabajoId, salonId, guardado, volver, clase = "boton-redondo sobre-foto" }: { trabajoId: string; salonId: string; guardado: boolean; volver: string; clase?: string }) {
   const router = useRouter();
   const [lleno, setLleno] = useState(guardado);
@@ -23,10 +23,10 @@ export function BotonGuardar({ trabajoId, salonId, guardado, volver, clase = "bo
   };
 
   return (
-    <button type="button" className={`${clase} boton-guardar${lleno ? " lleno" : ""}`} onClick={tocar} aria-pressed={lleno} aria-label={lleno ? "Quitar de mis guardados" : "Guardar"}>
+    <button type="button" className={`${clase} boton-guardar${lleno ? " lleno" : ""}`} onClick={tocar} aria-pressed={lleno} aria-label={lleno ? "Quitar de mis favoritos" : "Agregar a mis favoritos"}>
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
         <path
-          d="M12 20.2s-7.4-4.6-7.4-10.4A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.4 2.5c0 5.8-7.4 10.4-7.4 10.4z"
+          d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"
           fill={lleno ? "currentColor" : "none"}
           stroke="currentColor"
           strokeWidth="2"

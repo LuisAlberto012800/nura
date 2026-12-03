@@ -1005,3 +1005,44 @@ a.cupon { color: inherit; text-decoration: none; }
 .lista-validacion .texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lista-validacion .texto strong { font-size: 15px; }
 .lista-validacion .texto span { font-size: 13px; color: var(--tinta-400); }
+
+/* ---------- Resultados de búsqueda en lista ---------- */
+.lista-resultados { display: flex; flex-direction: column; }
+.resultado { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 14px; padding: 16px 0; }
+.lista-resultados .resultado:first-child { padding-top: 4px; }
+.resultado + .resultado { border-top: 1px solid var(--borde-100); }
+.resultado-lado { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.resultado-foto { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 26px; overflow: hidden; background: var(--superficie-200); }
+.resultado-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.resultado-cuerpo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.resultado-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.resultado-cabeza > span { display: flex; flex-direction: column; gap: 1px; }
+.resultado-por { font-size: 15px; color: var(--tinta-600); }
+.resultado-por strong { color: var(--tinta-900); font-weight: 800; }
+.resultado-que { font-size: 16px; font-weight: 800; color: var(--tinta-900); text-decoration: none; letter-spacing: -0.01em; margin-top: 2px; }
+.resultado-dato { font-size: 13px; color: var(--tinta-600); }
+.resultado-dato b { color: var(--tinta-900); font-weight: 800; font-variant-numeric: tabular-nums; }
+.resultado-productos { font-size: 13px; color: var(--tinta-600); margin-top: 2px; }
+.resultado-productos ul { margin: 2px 0 0; padding-left: 16px; }
+.resultado-productos li { line-height: 1.5; }
+.resultado-cuerpo hr { width: 100%; margin: 8px 0 4px; border: 0; border-top: 1px solid var(--borde-100); }
+.resultado-reservar { align-self: center; width: auto !important; min-width: 128px; }
+.boton-estrella { flex: none; width: 40px; height: 40px; margin: -6px -6px 0 0; border: 0; background: none; color: var(--tinta-400); display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.boton-estrella.lleno { color: var(--accion-500); }
+
+/* ---------- Menú del usuario ---------- */
+.barra-busqueda { display: flex; align-items: center; gap: 10px; }
+.barra-busqueda .busqueda { flex: 1; min-width: 0; }
+.boton-menu-cliente { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--borde-200); background: var(--superficie-000); color: var(--tinta-900); display: grid; place-items: center; cursor: pointer; }
+.cajon-cliente .lista-menu { margin: 0; padding: 0; list-style: none; }
+.cajon-cliente .lista-menu li + li { border-top: 1px solid var(--borde-100); }
+.cajon-cliente .lista-menu a, .cajon-cliente .lista-menu button {
+  width: 100%; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 4px; border: 0; background: none;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--tinta-900); text-decoration: none; cursor: pointer; text-align: left;
+}
+.cajon-cliente .lista-menu a[aria-current="page"] { color: var(--accion-700); }
+.cajon-cliente .lista-menu small { display: block; font-size: 12px; font-weight: 500; color: var(--tinta-400); }
+.cajon-cliente .lista-menu .accion { color: var(--accion-700); }
+.cajon-cliente .lista-menu svg { flex: none; color: var(--tinta-600); }
+.cajon-cliente .separador-menu { height: 10px; border-top: 0 !important; }
+.cajon-cliente nav { background: var(--superficie-000); border: 1px solid var(--borde-100); border-radius: 20px; padding: 4px 16px; }

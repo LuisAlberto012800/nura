@@ -39,6 +39,7 @@ export default async function Supervisar() {
     ["0009 · seguir y guardar", sinError(supabase.from("guardados").select("id", { head: true, count: "exact" }))],
     ["0010 · tarjeta de lealtad", sinError(supabase.from("tarjetas_lealtad").select("id", { head: true, count: "exact" }))],
     ["0011 · acerca de mí", sinError(supabase.from("estilistas").select("acerca").limit(1))],
+    ["0012 · productos del trabajo", sinError(supabase.from("trabajos").select("productos").limit(1))],
   ].map(async ([nombre, ok]) => [nombre as string, await ok] as const));
 
   // Solo se revisa si cada dato existe; nunca se muestra su valor.

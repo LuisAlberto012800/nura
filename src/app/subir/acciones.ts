@@ -21,6 +21,11 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
   const citaId = String(form.get("cita_id") ?? "") || null;
   const muestraCara = form.get("muestra_cara") === "si";
   const titulo = String(form.get("titulo") ?? "").trim().slice(0, 60) || null;
+  const productos = String(form.get("productos") ?? "")
+    .split(",")
+    .map((p) => p.replace(/\s+/g, " ").trim().slice(0, 40))
+    .filter((p, i, a) => p.length > 0 && a.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === i)
+    .slice(0, 8);
 
   // Las fotos solo pueden venir de la carpeta de este salón.
   if (!fotoDespues.startsWith(carpeta(salon.id))) return { error: "Sube la foto de después." };
@@ -44,9 +49,7 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
     clienteId = cita.cliente_id;
   }
 
-  const { data, error } = await supabase
-    .from("trabajos")
-    .insert({
+  const fila: Record<string, unknown> = {
       salon_id: salon.id,
       estilista_id: estilistaId,
       cita_id: citaId,
@@ -61,9 +64,10 @@ export async function crearTrabajo(_: EstadoTrabajo, form: FormData): Promise<Es
       colonia,
       muestra_cara: muestraCara,
       publicado: !muestraCara,
-    })
-    .select("id")
-    .single();
+  };
+  let { data, error } = await supabase.from("trabajos").insert(productos.length ? { ...fila, productos } : fila).select("id").single();
+  // Sin la actualización 0012 todavía no existen los productos: se guarda el resto.
+  if (error && productos.length) ({ data, error } = await supabase.from("trabajos").insert(fila).select("id").single());
   if (error || !data) return { error: "No pudimos guardar el trabajo. Intenta de nuevo." };
 
   if (clienteId) {

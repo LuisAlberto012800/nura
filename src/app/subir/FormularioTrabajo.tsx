@@ -200,6 +200,16 @@ export function FormularioTrabajo({
           <span className="con-obligatorio">Colonia <em>Obligatorio</em></span>
           <input name="colonia" value={colonia} onChange={(e) => setColonia(e.target.value)} />
         </label>
+        <label className="campo">
+          <span>Nombre del corte</span>
+          <input name="titulo" maxLength={60} placeholder="High mullet" autoComplete="off" />
+          <small>Opcional. Ayuda a que lo encuentren al buscar ese corte.</small>
+        </label>
+        <label className="campo">
+          <span>Productos que usaste</span>
+          <input name="productos" maxLength={300} placeholder="Shampoo tratamiento, cera fijadora, secadora" autoComplete="off" />
+          <small>Opcional. Sepáralos con comas.</small>
+        </label>
         <label className="fila-separada interruptor-fila">
           <span>
             <strong>Se ve la cara</strong>

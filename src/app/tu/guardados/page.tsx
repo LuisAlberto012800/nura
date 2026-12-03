@@ -9,7 +9,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 
-export const metadata = { title: "Mis guardados · Nura" };
+export const metadata = { title: "Mis favoritos · Nura" };
 export const dynamic = "force-dynamic";
 
 type Guardado = {
@@ -51,12 +51,12 @@ export default async function Guardados() {
   return (
     <main className="pantalla">
       <div className="contenido">
-        <Encabezado titulo="Mis guardados" volver="/tu" />
+        <Encabezado titulo="Mis favoritos" volver="/tu" />
         {trabajos.length === 0 ? (
           <div className="tarjeta vacio">
             <Espejo tamano={44} />
-            <strong>Todavía no guardas trabajos.</strong>
-            <p>Toca el corazón en un trabajo que te guste para encontrarlo aquí después.</p>
+            <strong>Todavía no tienes favoritos.</strong>
+            <p>Toca la estrella en un trabajo que te guste para encontrarlo aquí después.</p>
             <Link href="/inicio" className="btn">
               Ver trabajos
             </Link>

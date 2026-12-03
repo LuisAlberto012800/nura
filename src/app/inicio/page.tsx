@@ -8,6 +8,8 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { CATEGORIAS, cabellosGuardados } from "@/lib/formato";
 import { TarjetaTrabajo } from "@/components/TarjetaTrabajo";
+import { ResultadoTrabajo } from "@/components/ResultadoTrabajo";
+import { MenuCliente } from "@/components/MenuCliente";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 import { COOKIE_CERCA, km, leerCerca, textoDistancia } from "@/lib/distancia";
 import { PedirUbicacion } from "@/components/PedirUbicacion";
@@ -34,12 +36,18 @@ type Trabajo = {
   colonia: string;
   confirmacion: string;
   medalla_cliente: number | null;
-  servicio: { nombre: string; precio: number } | null;
+  duracion_min: number | null;
+  servicio: { id: string; nombre: string; precio: number } | null;
   salon: { nombre: string; slug: string; whatsapp: string | null; local_verificado_en: string | null; identidad_verificada_en: string | null } | null;
-  estilista: { nombre: string } | null;
+  estilista: { id: string; nombre: string } | null;
 };
 
 const ALTOS = [220, 170, 190, 240, 160, 210];
+
+const nombreCorto = (m: Record<string, unknown> | undefined) => {
+  const n = String(m?.full_name || m?.name || "").trim();
+  return n ? n.split(" ")[0] : "Tu cuenta";
+};
 
 export default async function Descubrir({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!supabaseConfigurado) return <SinConfigurar />;
@@ -59,7 +67,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
   let consulta = supabase
     .from("trabajos")
-    .select("id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(nombre)")
+    .select("id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, duracion_min, confirmacion, medalla_cliente, servicio:servicios(id, nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(id, nombre)")
     .eq("publicado", true)
     .order("creado_en", { ascending: false })
     .limit(q || cerca ? 150 : 40);
@@ -94,6 +102,18 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     trabajos.sort((a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity));
   }
   trabajos.splice(40);
+
+  // Con búsqueda los trabajos salen en lista con sus productos y la estrella de favoritos.
+  // Ambas consultas toleran que falten las actualizaciones 0009 y 0012.
+  const idsLista = q ? trabajos.map((t) => t.id) : [];
+  const [{ data: dProductos }, { data: dFavoritos }] = idsLista.length
+    ? await Promise.all([
+        supabase.from("trabajos").select("id, productos").in("id", idsLista),
+        user ? supabase.from("guardados").select("trabajo_id").in("trabajo_id", idsLista) : Promise.resolve({ data: null }),
+      ])
+    : [{ data: null }, { data: null }];
+  const productosDe = new Map(((dProductos ?? []) as { id: string; productos?: string[] }[]).map((x) => [x.id, x.productos ?? []]));
+  const favoritos = new Set(((dFavoritos ?? []) as { trabajo_id: string }[]).map((x) => x.trabajo_id));
 
   // Barberías y barberos cuyo nombre coincide (sin importar acentos ni mayúsculas).
   const coincide = (nombre: string) => palabras.length > 0 && palabras.every((p) => sinAcentos(nombre).includes(p));
@@ -140,6 +160,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           <PedirUbicacion activa={!!cerca} />
         </div>
 
+        <div className="barra-busqueda">
         <form className="busqueda" role="search" action="/inicio">
           <Icono nombre="buscar" tamano={18} />
           <input name="q" defaultValue={q} placeholder="Barbería, barbero, fade, rizos…" aria-label="Buscar barberías, barberos o trabajos" autoComplete="off" enterKeyHint="search" />
@@ -151,6 +172,8 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
             </Link>
           )}
         </form>
+          <MenuCliente nombre={user ? nombreCorto(user.user_metadata) : null} />
+        </div>
 
         <nav className="chips-equipo" aria-label="Filtrar">
           <Link href={enlace({ cabello: "todos", servicio: undefined })} className={`chip${!filtro.length && !servicio ? " activo" : ""}`}>
@@ -231,6 +254,22 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
 
         {trabajos.length === 0 && hayPerfiles ? (
           <p className="meta" style={{ margin: 0 }}>Todavía no hay trabajos publicados con “{q}”. Abre su perfil para ver todo lo que tiene.</p>
+        ) : trabajos.length > 0 && q ? (
+          <div className="lista-resultados">
+            {trabajos.map((t) => (
+              <ResultadoTrabajo
+                key={t.id}
+                volver={enlace({})}
+                t={{
+                  ...t,
+                  distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined,
+                  nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0,
+                  productos: productosDe.get(t.id) ?? [],
+                  guardado: favoritos.has(t.id),
+                }}
+              />
+            ))}
+          </div>
         ) : trabajos.length > 0 ? (
           <div className="feed">
             {columnas.map((col, c) => (

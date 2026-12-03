@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BarraClienta } from "@/components/BarraClienta";
 import { Icono } from "@/components/Iconos";
+import { MenuCliente } from "@/components/MenuCliente";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -26,6 +27,9 @@ export default async function Tu() {
     <main className="pantalla">
       <div className="contenido">
         <div className="fila" style={{ gap: 14 }}>
+          <span style={{ order: 2, marginLeft: "auto" }}>
+            <MenuCliente nombre={nombre.includes("@") ? "Tu cuenta" : nombre.split(" ")[0]} />
+          </span>
           <span className="avatar avatar-grande">{nombre.charAt(0).toUpperCase()}</span>
           <div style={{ minWidth: 0 }}>
             <h1 className="titulo" style={{ fontSize: 22 }}>
@@ -50,8 +54,8 @@ export default async function Tu() {
           </li>
           <li>
             <Link href="/tu/guardados">
-              <Icono nombre="corazon" tamano={20} />
-              <span>Mis guardados</span>
+              <Icono nombre="estrella" tamano={20} />
+              <span>Mis favoritos</span>
               <Icono nombre="siguiente" tamano={16} />
             </Link>
           </li>
