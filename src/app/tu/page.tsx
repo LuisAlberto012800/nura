@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BarraClienta } from "@/components/BarraClienta";
 import { Icono } from "@/components/Iconos";
-import { MenuCliente } from "@/components/MenuCliente";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -11,6 +10,9 @@ import { cabellosGuardados, textoCabello } from "@/lib/formato";
 
 export const metadata = { title: "Tú · Nura" };
 export const dynamic = "force-dynamic";
+
+const etiquetaCorta = (instante: string) =>
+  new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(instante)).replace(",", " ·");
 
 export default async function Tu() {
   if (!supabaseConfigurado) return <SinConfigurar />;
@@ -22,14 +24,18 @@ export default async function Tu() {
 
   const cabellos = cabellosGuardados(user.user_metadata);
   const nombre = (user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Tú") as string;
+  // Su próxima reserva, para verla sin entrar (si falta la actualización 0008, no sale).
+  const { data: dCitas } = await supabase.rpc("mis_citas");
+  const ahora = Date.now();
+  const proximas = ((dCitas ?? []) as { inicio: string; fin: string; estado: string; salon: string }[])
+    .filter((c) => Date.parse(c.fin) >= ahora && (c.estado === "por_confirmar" || c.estado === "confirmada"))
+    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio));
+  const proxima = proximas[0];
 
   return (
     <main className="pantalla">
       <div className="contenido">
         <div className="fila" style={{ gap: 14 }}>
-          <span style={{ order: 2, marginLeft: "auto" }}>
-            <MenuCliente nombre={nombre.includes("@") ? "Tu cuenta" : nombre.split(" ")[0]} />
-          </span>
           <span className="avatar avatar-grande">{nombre.charAt(0).toUpperCase()}</span>
           <div style={{ minWidth: 0 }}>
             <h1 className="titulo" style={{ fontSize: 22 }}>
@@ -49,6 +55,23 @@ export default async function Tu() {
                 Mi perfil
                 <small>{cabellos.length ? `Mi cabello: ${cabellos.map((c) => textoCabello(c)).join(", ").toLowerCase()}` : "Marca tu tipo de cabello"}</small>
               </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/citas">
+              <Icono nombre="agenda" tamano={20} />
+              <span>
+                Mis reservaciones
+                <small>{proxima ? `Próxima: ${etiquetaCorta(proxima.inicio)} en ${proxima.salon}` : "Aún no tienes reservas próximas"}</small>
+              </span>
+              <Icono nombre="siguiente" tamano={16} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/citas#pasadas">
+              <Icono nombre="historial" tamano={20} />
+              <span>Mi historial</span>
               <Icono nombre="siguiente" tamano={16} />
             </Link>
           </li>
@@ -97,13 +120,15 @@ export default async function Tu() {
               <Icono nombre="siguiente" tamano={16} />
             </Link>
           </li>
+          <li>
+            <form action={salir}>
+              <button type="submit" className="fila-salir">
+                <Icono nombre="salir" tamano={20} />
+                <span>Salir</span>
+              </button>
+            </form>
+          </li>
         </ul>
-
-        <form action={salir}>
-          <button type="submit" className="btn btn-texto" style={{ color: "var(--tinta-600)" }}>
-            Cerrar sesión
-          </button>
-        </form>
       </div>
       <BarraClienta activa="tu" />
     </main>

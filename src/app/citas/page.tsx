@@ -2,13 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BarraClienta } from "@/components/BarraClienta";
 import { Espejo } from "@/components/Logo";
+import { Encabezado } from "@/components/Encabezado";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { enlaceWhatsApp, pesos } from "@/lib/formato";
 import { diaLocal, fechaLarga, horaLocal } from "@/lib/tiempo";
 
-export const metadata = { title: "Reservas · Nura" };
+export const metadata = { title: "Mis reservaciones · Nura" };
 export const dynamic = "force-dynamic";
 
 type MiCita = {
@@ -95,7 +96,7 @@ export default async function Reservas() {
   return (
     <main className="pantalla">
       <div className="contenido">
-        <h1 className="titulo">Reservas</h1>
+        <Encabezado titulo="Mis reservaciones" volver="/tu" />
         {citas.length === 0 ? (
           <div className="tarjeta vacio">
             <Espejo tamano={44} />
