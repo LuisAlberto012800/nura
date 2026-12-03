@@ -17,7 +17,15 @@ export async function alternarSeguir(salonId: string, estilistaId: string | null
   if (!user) return { entrar: aEntrar(volver) };
   if (seguir) {
     const { error } = await supabase.from("seguimientos").insert({ salon_id: salonId, estilista_id: estilistaId });
-    if (error && error.code !== "23505") return { error: error.code === "42501" ? "No puedes seguir a tu propia barbería." : "No pudimos seguir. Intenta de nuevo." };
+    if (error && error.code !== "23505")
+      return {
+        error:
+          error.code === "42501"
+            ? "No puedes seguir a tu propia barbería."
+            : error.code === "42P01" || error.code === "PGRST205"
+              ? "Seguir se activa cuando el equipo de Nura corra la actualización 0009."
+              : "No pudimos seguir. Intenta de nuevo.",
+      };
   } else {
     let borrar = supabase.from("seguimientos").delete().eq("usuario_id", user.id).eq("salon_id", salonId);
     borrar = estilistaId ? borrar.eq("estilista_id", estilistaId) : borrar.is("estilista_id", null);

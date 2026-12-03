@@ -10,6 +10,8 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { seguidoresDe } from "@/lib/social";
+import { salonDelUsuario } from "@/lib/salon";
+import { esSupervisor, vistaElegida } from "@/lib/supervisor";
 import { salonPorSlug } from "@/lib/publico";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 import { enlaceWhatsApp, telefonoTexto, textoCabello, textoCategoria } from "@/lib/formato";
@@ -77,9 +79,20 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
     grupos.set(clave, [...(grupos.get(clave) ?? []), t]);
   }
 
+  // "Seguir" lo ve quien entra como usuario. El equipo de esta barbería no se
+  // sigue a sí mismo (el supervisor en vista de usuario sí ve el botón).
+  const suSalon = user ? await salonDelUsuario(supabase, user.id) : null;
+  const vistaUsuario = !!user && esSupervisor(user.email) && (await vistaElegida()) === "usuario";
+  const puedeSeguir = !suSalon || suSalon.id !== salon.id || vistaUsuario;
+  const seguidores = social.total(e.id);
   const conteoTrabajos = (
     <span className="seguidores">
       <strong>{trabajos.length}</strong> {trabajos.length === 1 ? "trabajo" : "trabajos"}
+    </span>
+  );
+  const conteoSeguidores = (
+    <span className="seguidores">
+      <strong>{seguidores.toLocaleString("es-MX")}</strong> {seguidores === 1 ? "seguidor" : "seguidores"}
     </span>
   );
 
@@ -170,10 +183,13 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
               </Link>
             </header>
 
-            {social.disponible ? (
-              <BotonSeguir salonId={salon.id} estilistaId={e.id} siguiendo={social.sigo(e.id)} seguidores={social.total(e.id)} volver={`/b/${slug}/e/${e.id}`} nombre={e.nombre} extra={conteoTrabajos} />
+            {puedeSeguir ? (
+              <BotonSeguir salonId={salon.id} estilistaId={e.id} siguiendo={social.sigo(e.id)} seguidores={seguidores} volver={`/b/${slug}/e/${e.id}`} nombre={e.nombre} antes={conteoTrabajos} />
             ) : (
-              conteoTrabajos
+              <div className="seguir">
+                {conteoTrabajos}
+                {conteoSeguidores}
+              </div>
             )}
 
             {e.especialidades.length > 0 && (
