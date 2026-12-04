@@ -152,6 +152,15 @@ export default async function Hoy() {
           <Logo alto={22} />
         </div>
 
+        <Link href="/agenda" className="tarjeta enlace-agenda">
+          <Icono nombre="agenda" tamano={22} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong>Agenda</strong>
+            <span className="meta">La semana de cada barbero y sus horas libres</span>
+          </span>
+          <Icono nombre="siguiente" tamano={18} />
+        </Link>
+
         {solicitudes.length > 0 && (
           <Link href="/equipo" className="tarjeta tarjeta-aviso enlace-unirme">
             <span>

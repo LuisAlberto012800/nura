@@ -100,14 +100,25 @@ export default async function Cuenta() {
           <span className="meta">Cada trabajo lleva la medalla más baja entre la tuya y la de tu cliente.</span>
         </section>
 
+        <h2 className="etiqueta" style={{ marginBottom: -8 }}>Tu negocio</h2>
         <ul className="lista-servicios">
-          {fila("/complementos", "Complementos", "Insights, bot de WhatsApp, chat y vacantes")}
-          {fila("/cupones", "Cupones", "Descuentos en porcentaje o en pesos")}
-          {fila("/lealtad", "Tarjeta de lealtad", "Sellos por asistencia y beneficios")}
           {fila("/trabajos", "Portafolio", `${trabajos ?? 0} subidos · ${confirmados ?? 0} confirmados`)}
+          {fila("/agenda", "Agenda", "La semana de cada barbero y sus horas libres")}
+          {fila("/clientes", "Clientes", "Historial, notas e importar tu lista")}
           {fila("/servicios", "Servicios y precios", `${servicios ?? 0} activos`)}
           {fila("/equipo", "Equipo y horarios", `${equipo ?? 0} ${equipo === 1 ? "persona" : "personas"}`)}
-          {fila("/cuenta/perfil", "Mi perfil", "Tu foto, especialidades y acerca de mí")}
+        </ul>
+
+        <h2 className="etiqueta" style={{ marginBottom: -8 }}>Para atraer clientes</h2>
+        <ul className="lista-servicios">
+          {fila("/cupones", "Cupones", "Descuentos en porcentaje o en pesos")}
+          {fila("/lealtad", "Tarjeta de lealtad", "Sellos por asistencia y beneficios")}
+          {fila("/complementos", "Complementos", "Insights, bot de WhatsApp, chat y vacantes")}
+        </ul>
+
+        <h2 className="etiqueta" style={{ marginBottom: -8 }}>Tu cuenta</h2>
+        <ul className="lista-servicios">
+          {fila("/cuenta/perfil", "Mi perfil", "Tu foto, tu horario y acerca de mí")}
           {fila("/cuenta/datos", "Datos de tu barbería", "Portada, nombre, dirección, WhatsApp")}
         </ul>
 
