@@ -5,10 +5,9 @@ import { Espejo, Logo } from "@/components/Logo";
 import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { sesionActual } from "@/lib/sesion";
 import { CATEGORIAS, cabellosGuardados } from "@/lib/formato";
-import { TarjetaTrabajo } from "@/components/TarjetaTrabajo";
-import { ResultadoTrabajo } from "@/components/ResultadoTrabajo";
+import { FeedDescubrir, type ItemFeed } from "./FeedDescubrir";
 import { MenuCliente } from "@/components/MenuCliente";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 import { COOKIE_CERCA, km, leerCerca, textoDistancia } from "@/lib/distancia";
@@ -42,8 +41,6 @@ type Trabajo = {
   estilista: { id: string; nombre: string } | null;
 };
 
-const ALTOS = [220, 170, 190, 240, 160, 210];
-
 const nombreCorto = (m: Record<string, unknown> | undefined) => {
   const n = String(m?.full_name || m?.name || "").trim();
   return n ? n.split(" ")[0] : "Tu cuenta";
@@ -52,10 +49,8 @@ const nombreCorto = (m: Record<string, unknown> | undefined) => {
 export default async function Descubrir({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!supabaseConfigurado) return <SinConfigurar />;
   const sp = await searchParams;
-  const supabase = await crearClienteServidor();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // La sesión se revisa sin ir a Supabase (más rápido que pedir el usuario).
+  const { supabase, user } = await sesionActual();
   // Se ve sin cuenta: la cuenta solo se pide al reservar.
   const cerca = leerCerca((await cookies()).get(COOKIE_CERCA)?.value);
 
@@ -65,14 +60,14 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   const servicio = CATEGORIAS.some((c) => c.valor === sp.servicio) ? sp.servicio : undefined;
   const q = (sp.q ?? "").trim().slice(0, 60);
 
-  let consulta = supabase
+  const consulta = supabase
     .from("trabajos")
     .select("id, salon_id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, duracion_min, confirmacion, medalla_cliente, servicio:servicios(id, nombre, precio), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en), estilista:estilistas(id, nombre)")
     .eq("publicado", true)
     .order("creado_en", { ascending: false })
-    .limit(q || cerca ? 150 : 40);
-  if (filtro.length) consulta = consulta.in("tipo_cabello", filtro);
-  if (servicio) consulta = consulta.eq("categoria", servicio);
+    // Sin filtros en la consulta: el cabello y el servicio se filtran en el
+    // teléfono, al instante, sin volver a cargar la pantalla.
+    .limit(q || cerca ? 150 : 120);
   const buscaNombres = q.length >= 2;
   const [{ data }, { data: dUbicaciones }, { data: dSalones }, { data: dBarberos }] = await Promise.all([
     consulta,
@@ -101,7 +96,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     }
     trabajos.sort((a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity));
   }
-  trabajos.splice(40);
+  trabajos.splice(120);
 
   // Con búsqueda los trabajos salen en lista con sus productos y la estrella de favoritos.
   // Ambas consultas toleran que falten las actualizaciones 0009 y 0012.
@@ -135,14 +130,6 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   ).slice(0, 6);
   const hayPerfiles = salones.length + barberos.length > 0;
 
-  const columnas: Trabajo[][] = [[], []];
-  const alturas = [0, 0];
-  trabajos.forEach((t, i) => {
-    const c = alturas[0] <= alturas[1] ? 0 : 1;
-    columnas[c].push(t);
-    alturas[c] += ALTOS[i % ALTOS.length] + 90;
-  });
-
   const enlace = (cambios: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     const final = { cabello: sp.cabello, servicio, q: q || undefined, ...cambios };
@@ -150,7 +137,14 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
     const cadena = p.toString();
     return cadena ? `/inicio?${cadena}` : "/inicio";
   };
-  const textoCabello = filtro.map((v) => CABELLOS.find((c) => c.valor === v)?.texto).filter(Boolean).join(" o ");
+  const items: ItemFeed[] = trabajos.map((t) => ({
+    ...t,
+    salonNombre: t.salon?.nombre,
+    distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined,
+    nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0,
+    productos: productosDe.get(t.id) ?? [],
+    guardado: favoritos.has(t.id),
+  }));
 
   return (
     <main className="pantalla">
@@ -164,8 +158,6 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
         <form className="busqueda" role="search" action="/inicio">
           <Icono nombre="buscar" tamano={18} />
           <input name="q" defaultValue={q} placeholder="Barbería, barbero, fade, rizos…" aria-label="Buscar barberías, barberos o trabajos" autoComplete="off" enterKeyHint="search" />
-          {sp.cabello && <input type="hidden" name="cabello" value={sp.cabello} />}
-          {servicio && <input type="hidden" name="servicio" value={servicio} />}
           {q && (
             <Link href={enlace({ q: undefined })} className="busqueda-limpiar" aria-label="Borrar búsqueda">
               <Icono nombre="cerrar" tamano={16} />
@@ -175,23 +167,15 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           <MenuCliente nombre={user ? nombreCorto(user.user_metadata) : null} />
         </div>
 
-        <nav className="chips-equipo" aria-label="Filtrar">
-          <Link href={enlace({ cabello: "todos", servicio: undefined })} className={`chip${!filtro.length && !servicio ? " activo" : ""}`}>
-            Todos
-          </Link>
-          {CABELLOS.map((c) => (
-            <Link key={c.valor} href={enlace({ cabello: filtro.length === 1 && filtro[0] === c.valor ? "todos" : c.valor })} className={`chip${filtro.includes(c.valor) ? " activo" : ""}`}>
-              {c.texto}
-            </Link>
-          ))}
-          <span className="separador-chips" aria-hidden="true" />
-          {CATEGORIAS.map((c) => (
-            <Link key={c.valor} href={enlace({ servicio: servicio === c.valor ? undefined : c.valor })} className={`chip${servicio === c.valor ? " activo" : ""}`}>
-              {c.texto}
-            </Link>
-          ))}
-        </nav>
 
+        <FeedDescubrir
+          trabajos={items}
+          categorias={CATEGORIAS.map((c) => ({ valor: c.valor, texto: c.texto }))}
+          filtroInicial={filtro}
+          servicioInicial={servicio}
+          q={q}
+          hayPerfiles={hayPerfiles}
+        >
         {hayPerfiles && (
           <section aria-label="Barberías y barberos" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <ul className="lista-seguidos">
@@ -245,62 +229,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
           </section>
         )}
 
-        <div className="fila-separada" style={{ alignItems: "baseline" }}>
-          <h1 className="titulo" style={{ fontSize: 24 }}>
-            {q ? `${trabajos.length} ${trabajos.length === 1 ? "trabajo" : "trabajos"}` : "Cerca de ti"}
-          </h1>
-          <span className="meta">{q ? `para “${q}”` : textoCabello ? `para cabello ${textoCabello.toLowerCase()}` : "todos los tipos de cabello"}</span>
-        </div>
-
-        {trabajos.length === 0 && hayPerfiles ? (
-          <p className="meta" style={{ margin: 0 }}>Todavía no hay trabajos publicados con “{q}”. Abre su perfil para ver todo lo que tiene.</p>
-        ) : trabajos.length > 0 && q ? (
-          <div className="lista-resultados">
-            {trabajos.map((t) => (
-              <ResultadoTrabajo
-                key={t.id}
-                volver={enlace({})}
-                t={{
-                  ...t,
-                  distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined,
-                  nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0,
-                  productos: productosDe.get(t.id) ?? [],
-                  guardado: favoritos.has(t.id),
-                }}
-              />
-            ))}
-          </div>
-        ) : trabajos.length > 0 ? (
-          <div className="feed">
-            {columnas.map((col, c) => (
-              <div key={c} className="feed-col">
-                {col.map((t, i) => (
-                  <TarjetaTrabajo
-                    key={t.id}
-                    alto={ALTOS[(i * 2 + c) % ALTOS.length]}
-                    t={{ ...t, salonNombre: t.salon?.nombre, distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="tarjeta vacio">
-            <Espejo tamano={44} />
-            <strong>
-              {q ? `No encontramos trabajos para “${q}”.` : filtro.length || servicio ? "Todavía no hay trabajos con esos filtros." : "Todavía no hay trabajos publicados."}
-            </strong>
-            <p>
-              Estamos sumando barberías y estéticas de Guadalajara. Muy pronto vas a ver aquí trabajos reales cerca de ti, con
-              su precio y quién los hizo.
-            </p>
-            {(filtro.length || servicio || q) && (
-              <Link href="/inicio?cabello=todos" className="btn btn-sec">
-                Ver todos
-              </Link>
-            )}
-          </div>
-        )}
+        </FeedDescubrir>
       </div>
       <BarraClienta activa="inicio" />
     </main>

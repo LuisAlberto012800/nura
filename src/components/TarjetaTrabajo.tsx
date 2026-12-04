@@ -25,7 +25,7 @@ export function TarjetaTrabajo({ t, alto, conSalon = true }: { t: DatosTarjeta; 
     <Link href={`/t/${t.id}`} className="tarjeta-trabajo">
       <div className="foto" style={alto ? { height: alto } : { aspectRatio: "4 / 5" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={t.foto_despues} alt={`${t.servicio?.nombre ?? textoCategoria(t.categoria)} en cabello ${textoCabello(t.tipo_cabello)?.toLowerCase()}`} loading="lazy" />
+        <img src={t.foto_despues} alt={`${t.servicio?.nombre ?? textoCategoria(t.categoria)} en cabello ${textoCabello(t.tipo_cabello)?.toLowerCase()}`} loading="lazy" decoding="async" />
         {t.foto_antes && <span className="sello">Antes / Después</span>}
       </div>
       <div className="cuerpo">

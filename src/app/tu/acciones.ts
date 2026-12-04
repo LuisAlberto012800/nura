@@ -17,6 +17,8 @@ export async function guardarCabellos(_: EstadoCabello, form: FormData): Promise
   const supabase = await crearClienteServidor();
   const { error } = await supabase.auth.updateUser({ data: { cabellos, cabello: cabellos[0] ?? null } });
   if (error) return { error: "No pudimos guardar. Intenta de nuevo." };
+  // Renueva la sesión para que Descubrir use al momento el cabello nuevo.
+  await supabase.auth.refreshSession();
   revalidatePath("/tu", "layout");
   revalidatePath("/inicio");
   return { ok: true };

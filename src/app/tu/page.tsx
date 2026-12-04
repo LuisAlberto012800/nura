@@ -4,7 +4,7 @@ import { BarraClienta } from "@/components/BarraClienta";
 import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { sesionActual } from "@/lib/sesion";
 import { salir } from "./acciones";
 import { cabellosGuardados, textoCabello } from "@/lib/formato";
 
@@ -16,10 +16,8 @@ const etiquetaCorta = (instante: string) =>
 
 export default async function Tu() {
   if (!supabaseConfigurado) return <SinConfigurar />;
-  const supabase = await crearClienteServidor();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // La sesión se revisa sin ir a Supabase (más rápido que pedir el usuario).
+  const { supabase, user } = await sesionActual();
   if (!user) redirect("/");
 
   const cabellos = cabellosGuardados(user.user_metadata);

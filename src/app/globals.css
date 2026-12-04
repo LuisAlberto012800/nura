@@ -945,9 +945,9 @@ a.cupon { color: inherit; text-decoration: none; }
 
 /* ---------- Tarjeta de lealtad ---------- */
 .sellos { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.sello { aspect-ratio: 1; border-radius: 999px; border: 2px dashed var(--borde-200); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--tinta-400); background: var(--superficie-000); max-width: 52px; width: 100%; justify-self: center; }
-.sello.premio { border-style: solid; border-color: var(--accion-500); color: var(--accion-500); background: var(--accion-100); }
-.sello.lleno { border: 0; background: var(--accion-500); color: #fff; }
+.sellos .sello { aspect-ratio: 1; border-radius: 999px; border: 2px dashed var(--borde-200); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--tinta-400); background: var(--superficie-000); max-width: 52px; width: 100%; justify-self: center; }
+.sellos .sello.premio { border-style: solid; border-color: var(--accion-500); color: var(--accion-500); background: var(--accion-100); }
+.sellos .sello.lleno { border: 0; background: var(--accion-500); color: #fff; }
 .sellos.chica { gap: 6px; }
 .sellos.chica .sello { max-width: 34px; font-size: 11px; }
 .tarjeta-lealtad { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--superficie-000); border: 1px solid var(--borde-100); }
