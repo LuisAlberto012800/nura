@@ -97,7 +97,7 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
   );
 
   return (
-    <main className="pantalla">
+    <main className="pantalla ancha">
       <div className="contenido" style={{ gap: 18 }}>
         <div className="fila-separada">
           <Regresar respaldo={`/b/${slug}`} clase="boton-redondo" />

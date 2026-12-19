@@ -18,7 +18,7 @@ export function Bienvenida({ fotos }: { fotos: FotoMosaico[] }) {
       <div className="mosaico" aria-hidden="true">
         {columnas.map((col, c) => (
           <div key={c} className="mosaico-col" style={{ marginTop: [-30, -90, -50][c] }}>
-            {col.map((p, i) => (
+            {[...col, ...col].map((p, i) => (
               <div key={i} className="mosaico-pieza" style={{ height: p.alto, background: p.tono }}>
                 {p.foto && (
                   // eslint-disable-next-line @next/next/no-img-element

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icono, type NombreIcono } from "./Iconos";
 import { ChipSupervisor } from "./ChipSupervisor";
+import { Logo } from "./Logo";
 
 const PESTANAS: { clave: "inicio" | "tu"; texto: string; href: string; icono: NombreIcono }[] = [
   { clave: "inicio", texto: "Descubrir", href: "/inicio", icono: "descubrir" },
@@ -15,6 +16,10 @@ export function BarraClienta({ activa: pedida }: { activa: "inicio" | "citas" | 
     <>
     <ChipSupervisor vista="usuario" />
     <nav className="barra barra-dos" aria-label="Secciones">
+      {/* En computadora la barra se vuelve columna lateral, con el logotipo arriba. */}
+      <span className="barra-logo" aria-hidden="true">
+        <Logo alto={24} />
+      </span>
       {PESTANAS.map((p) => (
         <Link key={p.clave} href={p.href} className={activa === p.clave ? "activa" : undefined} aria-current={activa === p.clave ? "page" : undefined}>
           <Icono nombre={p.icono} />

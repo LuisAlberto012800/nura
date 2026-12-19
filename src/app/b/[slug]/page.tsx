@@ -90,7 +90,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
   const mias = ((dMias ?? []) as { slug: string; tarjeta: string; sellos: number }[]).filter((m) => m.slug === salon.slug);
 
   return (
-    <main className="pantalla pagina-salon">
+    <main className="pantalla pagina-salon ancha">
       <div className="portada">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {portada && <img src={portada} alt="" />}

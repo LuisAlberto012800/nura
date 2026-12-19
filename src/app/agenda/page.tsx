@@ -209,7 +209,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   const siguiente = citasHoy.find((c) => c.estado !== "completada" && Date.parse(c.fin) >= ahora);
 
   return (
-    <main className="pantalla">
+    <main className="pantalla ancha">
       <div className="contenido">
         {esBarbero && (
           <>

@@ -4,6 +4,7 @@ import { BarraClienta } from "@/components/BarraClienta";
 import { Encabezado } from "@/components/Encabezado";
 import { Espejo } from "@/components/Logo";
 import { SinConfigurar } from "@/components/SinConfigurar";
+import { Columnas } from "@/components/Columnas";
 import { TarjetaTrabajo } from "@/components/TarjetaTrabajo";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
@@ -45,11 +46,9 @@ export default async function Guardados() {
     .limit(120);
   // Si un trabajo dejó de estar publicado, ya no aparece.
   const trabajos = ((data ?? []) as unknown as Guardado[]).map((g) => g.trabajo).filter((t): t is NonNullable<Guardado["trabajo"]> => !!t);
-  const columnas: (typeof trabajos)[] = [[], []];
-  trabajos.forEach((t, i) => columnas[i % 2].push(t));
 
   return (
-    <main className="pantalla">
+    <main className="pantalla ancha">
       <div className="contenido">
         <Encabezado titulo="Mis favoritos" volver="/tu" />
         {trabajos.length === 0 ? (
@@ -62,19 +61,15 @@ export default async function Guardados() {
             </Link>
           </div>
         ) : (
-          <div className="feed">
-            {columnas.map((col, c) => (
-              <div key={c} className="feed-col">
-                {col.map((t, i) => (
-                  <TarjetaTrabajo
-                    key={t.id}
-                    alto={ALTOS[(i * 2 + c) % ALTOS.length]}
-                    t={{ ...t, salonNombre: t.salon?.nombre, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
-                  />
-                ))}
-              </div>
+          <Columnas>
+            {trabajos.map((t, i) => (
+              <TarjetaTrabajo
+                key={t.id}
+                alto={ALTOS[i % ALTOS.length]}
+                t={{ ...t, salonNombre: t.salon?.nombre, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
+              />
             ))}
-          </div>
+          </Columnas>
         )}
       </div>
       <BarraClienta activa="tu" />

@@ -149,7 +149,7 @@ export default async function Hoy() {
             <h1 className="titulo">{primerNombre ? `Hola, ${primerNombre}` : "Hola"}</h1>
             <p className="subtitulo">{fechaLarga(hoy)}</p>
           </div>
-          <Logo alto={22} />
+          <Logo alto={22} className="logo-cabecera" />
         </div>
 
         <Link href="/agenda" className="tarjeta enlace-agenda">

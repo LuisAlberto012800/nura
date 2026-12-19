@@ -308,7 +308,7 @@ a.franja:hover, a.franja:focus-visible { background: color-mix(in srgb, var(--az
   display: flex; flex-direction: column; justify-content: flex-end;
 }
 .mosaico {
-  position: absolute; inset: 0 0 auto 0; height: 68%;
+  position: absolute; inset: 0 0 auto 0; height: 68%; overflow: hidden;
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px;
 }
 .mosaico::after {
@@ -1094,3 +1094,77 @@ a.cupon { color: inherit; text-decoration: none; }
 .enlace-agenda { display: flex; flex-direction: row; align-items: center; gap: 12px; color: var(--tinta-900); text-decoration: none; }
 .enlace-agenda > svg:first-child { color: var(--accion-500); }
 .enlace-agenda strong { display: block; font-size: 15px; }
+
+/* =====================================================================
+   Tamaños de pantalla: celular (base), tableta (768px+) y computadora
+   (1024px+). En computadora la barra de abajo se vuelve columna lateral.
+   ===================================================================== */
+.barra-logo, .barra-subir { display: none; }
+
+@media (min-width: 768px) {
+  .pantalla { max-width: 720px; }
+  .contenido { padding: 32px max(24px, env(safe-area-inset-left, 0px)) 32px max(24px, env(safe-area-inset-right, 0px)); gap: 22px; }
+  .accion-fija { margin: 0 -24px -32px; padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .titulo { font-size: 32px; }
+  .feed, .feed-col { gap: 14px; }
+  .portada { height: 300px; }
+  .galeria, .portafolio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .horas-libres { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .opciones-cabello { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fotos-dos { grid-template-columns: repeat(2, minmax(0, 220px)); }
+  .chip-supervisor { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  /* En tableta la barra queda como pestaña con esquinas redondeadas. */
+  .barra { border: 1px solid var(--borde-100); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px -18px rgba(29, 21, 17, 0.35); }
+
+  /* Resultados de búsqueda: dos por fila, foto de tamaño fijo. */
+  .lista-resultados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .resultado { grid-template-columns: 150px minmax(0, 1fr); border-bottom: 1px solid var(--borde-100); }
+  .resultado + .resultado { border-top: 0; }
+  .lista-resultados .resultado:first-child { padding-top: 16px; }
+
+  /* Perfil del barbero: columna izquierda de ancho fijo. */
+  .perfil-dos { grid-template-columns: 240px minmax(0, 1fr); gap: 28px; }
+  .fila-trabajos { margin-right: 0; padding-right: 0; }
+  .fila-trabajos a { width: 46%; }
+
+  /* Bienvenida: mosaico a la izquierda y texto a la derecha. */
+  .bienvenida { max-width: none; justify-content: center; }
+  .mosaico { inset: 0 auto 0 0; width: 52%; height: 100%; }
+  .mosaico::after { background: linear-gradient(90deg, rgba(29,21,17,0) 55%, #1d1511 100%); }
+  .bienvenida-panel { margin-left: 52%; max-width: 520px; padding: 48px 48px calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .bienvenida-panel h1 { font-size: 40px; }
+}
+
+@media (min-width: 1024px) {
+  .pantalla { max-width: 780px; }
+  .pantalla.ancha { max-width: 1160px; }
+  /* Con la columna lateral el logotipo ya está a la izquierda. */
+  body:has(.barra) .logo-cabecera { display: none; }
+  .contenido { padding-top: 40px; }
+
+  /* La barra se vuelve columna lateral fija. */
+  body:has(.barra) { padding-left: 240px; }
+  .barra, .barra.barra-dos, .barra.barra-tres {
+    position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: 240px;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 28px 16px; border: 0; border-right: 1px solid var(--borde-100); border-radius: 0; box-shadow: none;
+  }
+  .barra-logo { display: block; padding: 0 12px 28px; }
+  .barra a, .barra .boton-barra {
+    flex-direction: row; justify-content: flex-start; gap: 14px;
+    min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 15px;
+  }
+  .barra a:hover { background: var(--superficie-200); color: var(--tinta-900); }
+  .barra a.activa, .barra a.activa:hover { background: var(--accion-100); color: var(--accion-700); }
+  .barra .central { width: 32px; height: 32px; margin-top: 0; box-shadow: none; }
+  .barra .central svg { width: 20px; height: 20px; }
+  .barra-subir { display: inline; font-weight: 700; color: var(--tinta-900); }
+  .barra .barra-boton-subir { order: 9; margin-top: 12px; }
+  .chip-supervisor { left: 256px; bottom: 20px; }
+  /* La barra ya no está abajo: los botones fijos bajan hasta el borde. */
+  .accion-fija.con-barra { bottom: 0; }
+
+  .perfil-dos { grid-template-columns: 300px minmax(0, 1fr); gap: 40px; }
+  .fila-trabajos a { width: 30%; }
+  .portada { height: 340px; }
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Columnas } from "@/components/Columnas";
 import { BarraBarberia } from "@/components/BarraBarberia";
 import { Icono } from "@/components/Iconos";
 import { SinConfigurar } from "@/components/SinConfigurar";
@@ -57,11 +58,9 @@ export default async function Portafolio({ searchParams }: { searchParams: Promi
     filtro === "esperando" ? t.confirmacion === "pendiente" : filtro === "ocultos" ? !t.publicado : true,
   );
   const publicados = todos.filter((t) => t.publicado).length;
-  const columnas: Trabajo[][] = [[], []];
-  lista.forEach((t, i) => columnas[i % 2].push(t));
 
   return (
-    <main className="pantalla">
+    <main className="pantalla ancha">
       <div className="contenido">
         <div className="fila-separada">
           <div>
@@ -89,10 +88,8 @@ export default async function Portafolio({ searchParams }: { searchParams: Promi
               })}
             </nav>
             {lista.length > 0 ? (
-              <div className="feed">
-                {columnas.map((col, c) => (
-                  <div key={c} className="feed-col">
-                    {col.map((t) => {
+              <Columnas>
+                    {lista.map((t) => {
                       const e = estado(t);
                       return (
                         <Link key={t.id} href={`/trabajos/${t.id}`} className="tarjeta-trabajo">
@@ -112,9 +109,7 @@ export default async function Portafolio({ searchParams }: { searchParams: Promi
                         </Link>
                       );
                     })}
-                  </div>
-                ))}
-              </div>
+              </Columnas>
             ) : (
               <p className="aviso aviso-neutro">No hay trabajos con este filtro.</p>
             )}

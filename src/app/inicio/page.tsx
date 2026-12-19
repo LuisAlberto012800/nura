@@ -147,10 +147,10 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   }));
 
   return (
-    <main className="pantalla">
+    <main className="pantalla ancha">
       <div className="contenido" style={{ gap: 14 }}>
         <div className="fila-separada">
-          <Logo alto={30} />
+          <Logo alto={30} className="logo-cabecera" />
           <PedirUbicacion activa={!!cerca} />
         </div>
 

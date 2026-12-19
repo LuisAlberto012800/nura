@@ -2,6 +2,7 @@ import Link from "next/link";
 import { contextoBarberia } from "@/lib/sesion";
 import { Icono } from "./Iconos";
 import { ChipSupervisor } from "./ChipSupervisor";
+import { Logo } from "./Logo";
 
 type Pestana = "hoy" | "agenda" | "subir" | "portafolio" | "clientes" | "cuenta";
 
@@ -19,14 +20,19 @@ export async function BarraBarberia({ activa }: { activa: Pestana }) {
     <>
       <ChipSupervisor vista={esEncargado ? "encargado" : "barbero"} />
       <nav className="barra barra-tres" aria-label="Secciones">
+        {/* En computadora la barra se vuelve columna lateral, con el logotipo arriba. */}
+        <span className="barra-logo" aria-hidden="true">
+          <Logo alto={24} />
+        </span>
         <Link href={esEncargado ? "/hoy" : "/agenda"} className={enHoy ? "activa" : undefined} aria-current={enHoy ? "page" : undefined}>
           <Icono nombre="hoy" />
           Hoy
         </Link>
-        <Link href="/subir" aria-label="Subir trabajo" aria-current={activa === "subir" ? "page" : undefined}>
+        <Link href="/subir" className="barra-boton-subir" aria-label="Subir trabajo" aria-current={activa === "subir" ? "page" : undefined}>
           <span className="central">
             <Icono nombre="mas" tamano={26} grosor={2.4} />
           </span>
+          <span className="barra-subir">Subir trabajo</span>
         </Link>
         <Link href="/cuenta" className={enCuenta ? "activa" : undefined} aria-current={enCuenta ? "page" : undefined}>
           <Icono nombre="cuenta" />

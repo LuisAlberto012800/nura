@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Espejo } from "@/components/Logo";
 import { TarjetaTrabajo, type DatosTarjeta } from "@/components/TarjetaTrabajo";
 import { ResultadoTrabajo, type DatosResultado } from "@/components/ResultadoTrabajo";
+import { Columnas } from "@/components/Columnas";
 
 export type ItemFeed = DatosTarjeta & DatosResultado;
 
@@ -66,16 +67,6 @@ export function FeedDescubrir({
     () => trabajos.filter((t) => (!filtro.length || filtro.includes(t.tipo_cabello)) && (!servicio || t.categoria === servicio)).slice(0, MAXIMO),
     [trabajos, filtro, servicio],
   );
-  const columnas = useMemo(() => {
-    const cols: ItemFeed[][] = [[], []];
-    const alturas = [0, 0];
-    visibles.forEach((t, i) => {
-      const c = alturas[0] <= alturas[1] ? 0 : 1;
-      cols[c].push(t);
-      alturas[c] += ALTOS[i % ALTOS.length] + 90;
-    });
-    return cols;
-  }, [visibles]);
   const textoCabello = filtro.map((v) => CABELLOS.find((c) => c.valor === v)?.texto).filter(Boolean).join(" o ");
   const volver = q ? `/inicio?q=${encodeURIComponent(q)}` : "/inicio";
 
@@ -116,15 +107,11 @@ export function FeedDescubrir({
           ))}
         </div>
       ) : visibles.length > 0 ? (
-        <div className="feed">
-          {columnas.map((col, c) => (
-            <div key={c} className="feed-col">
-              {col.map((t, i) => (
-                <TarjetaTrabajo key={t.id} alto={ALTOS[(i * 2 + c) % ALTOS.length]} t={t} />
-              ))}
-            </div>
+        <Columnas>
+          {visibles.map((t, i) => (
+            <TarjetaTrabajo key={t.id} alto={ALTOS[i % ALTOS.length]} t={t} />
           ))}
-        </div>
+        </Columnas>
       ) : (
         <div className="tarjeta vacio">
           <Espejo tamano={44} />
