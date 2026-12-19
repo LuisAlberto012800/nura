@@ -10,7 +10,8 @@ import { DIAS, horaCorta } from "@/lib/horarios";
 import { textoTurnos, turnosDelDia } from "@/lib/disponibilidad";
 import { aInstante, hoyLocal, sumarDias } from "@/lib/tiempo";
 import { AgregarBarbero } from "./AgregarBarbero";
-import { MasBarbero } from "./MasBarbero";
+import { BotonEliminar, MasBarbero } from "./MasBarbero";
+import { BotonEnviar } from "@/components/BotonEnviar";
 
 export const metadata = { title: "Equipo y horarios · Nura" };
 export const dynamic = "force-dynamic";
@@ -39,7 +40,8 @@ function resumenHorario(h: Estilista["horarios"]): string {
   return mismaHora ? `${texto} · ${horaCorta(dias[0].inicio)} a ${horaCorta(dias[0].fin)}` : `${texto} · horario por día`;
 }
 
-export default async function Equipo() {
+export default async function Equipo({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const { eliminado } = await searchParams;
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { supabase, salon, user } = await contextoEncargado();
   const hoy = hoyLocal();
@@ -77,6 +79,11 @@ export default async function Equipo() {
   return (
     <main className="pantalla">
       <div className="contenido">
+        {eliminado && (
+          <p className="aviso aviso-azul" role="status">
+            Listo, lo eliminaste de tu equipo. Sus trabajos siguen en tu portafolio.
+          </p>
+        )}
         <div>
           <h1 className="titulo">Equipo y horarios</h1>
           <p className="subtitulo">
@@ -181,13 +188,16 @@ export default async function Equipo() {
                     <strong>{e.nombre}</strong>
                     <span className="meta">No aparece en la agenda ni en tu página</span>
                   </span>
-                  <form action={cambiarActivo}>
-                    <input type="hidden" name="id" value={e.id} />
-                    <input type="hidden" name="activo" value="false" />
-                    <button type="submit" className="btn btn-sec" style={{ width: "auto", padding: "0 14px" }}>
-                      Reactivar
-                    </button>
-                  </form>
+                  <div className="acciones-inactivo">
+                    <form action={cambiarActivo}>
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="activo" value="false" />
+                      <BotonEnviar className="btn btn-sec" cargando="Un momento…" pantalla={`Regresando a ${e.nombre.split(" ")[0]} al equipo…`}>
+                        Reactivar
+                      </BotonEnviar>
+                    </form>
+                    <BotonEliminar id={e.id} nombre={e.nombre} className="btn btn-sec boton-eliminar" />
+                  </div>
                 </li>
               ))}
             </ul>

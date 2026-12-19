@@ -130,15 +130,58 @@ export async function guardarEstilista(_: EstadoEquipo, form: FormData): Promise
   return { ok: true };
 }
 
-// No se borra a nadie: dejar de mostrarlo conserva su historial de citas y trabajos.
+// Dar de baja no borra a nadie: dejar de mostrarlo conserva su historial de
+// citas y trabajos. Para borrarlo del todo está eliminarEstilista.
 export async function cambiarActivo(form: FormData) {
   const id = String(form.get("id") ?? "");
   const activo = form.get("activo") === "true";
   const { supabase, salon } = await contexto();
   // Si ya no trabaja aquí, también pierde el acceso a la agenda y los clientes.
-  if (activo) await supabase.rpc("quitar_acceso", { p_estilista: id });
-  await supabase.from("estilistas").update({ activo: !activo }).eq("id", id).eq("salon_id", salon.id);
+  // Las dos cosas van al mismo tiempo para que tarde menos.
+  await Promise.all([
+    activo ? supabase.rpc("quitar_acceso", { p_estilista: id }) : Promise.resolve(),
+    supabase.from("estilistas").update({ activo: !activo }).eq("id", id).eq("salon_id", salon.id),
+  ]);
   refrescar();
+}
+
+// Quitar por completo a alguien que ya no trabaja aquí: se borran su perfil,
+// su horario, sus bloqueos y su historial de citas. Sus trabajos se quedan
+// en el portafolio de la barbería, sin su nombre. Solo el encargado, solo
+// barberos dados de baja y sin citas pendientes.
+export async function eliminarEstilista(_: EstadoEquipo, form: FormData): Promise<EstadoEquipo> {
+  const id = String(form.get("id") ?? "");
+  const { supabase, salon } = await contexto();
+  if (salon.rol !== "dueno") return { error: "Solo el encargado puede eliminar barberos." };
+
+  const { data: estilista } = await supabase
+    .from("estilistas")
+    .select("id, nombre, activo, usuario_id")
+    .eq("id", id)
+    .eq("salon_id", salon.id)
+    .maybeSingle();
+  if (!estilista) return { error: "Este barbero ya no está en tu equipo." };
+  if (estilista.activo) return { error: "Primero márcalo como que ya no trabaja aquí." };
+
+  const { count } = await supabase
+    .from("citas")
+    .select("id", { count: "exact", head: true })
+    .eq("salon_id", salon.id)
+    .eq("estilista_id", id)
+    .in("estado", ["por_confirmar", "confirmada"])
+    .gte("inicio", new Date().toISOString());
+  if (count) {
+    return {
+      error: `Tiene ${count} ${count === 1 ? "cita pendiente" : "citas pendientes"}. Muévelas a otro barbero o cancélalas antes de eliminarlo.`,
+    };
+  }
+
+  if (estilista.usuario_id) await supabase.rpc("quitar_acceso", { p_estilista: id });
+  const { error } = await supabase.from("estilistas").delete().eq("id", id).eq("salon_id", salon.id);
+  if (error) return { error: "No pudimos eliminarlo. Intenta de nuevo en un momento." };
+
+  refrescar();
+  redirect("/equipo?eliminado=1");
 }
 
 // Solicitud de un barbero para unirse. Se puede ligar a un perfil que ya existe

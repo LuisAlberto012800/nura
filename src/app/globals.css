@@ -1076,7 +1076,6 @@ a.cupon { color: inherit; text-decoration: none; }
   55%, 78% { transform: translateY(0); opacity: 1; }
   92%, 100% { transform: translateY(0); opacity: 0; }
 }
-.pantalla-carga { min-height: 100dvh; display: grid; place-items: center; background: var(--superficie-100); padding: 24px; }
 .cargando .lg-dd { --ink: #fff; --accent: #F29466; }
 .barra.barra-tres { grid-template-columns: repeat(3, 1fr); }
 .filas-iconos .fila-salir { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--tinta-900); cursor: pointer; text-align: left; }
@@ -1299,6 +1298,22 @@ a.semana-celda:hover, a.semana-celda:focus-visible { background: color-mix(in sr
 }
 @keyframes carga-aparece { from { opacity: 0; } }
 @media (min-width: 1024px) {
-  .carga-global .lg-dd, .pantalla-carga .lg-dd { width: 140px; height: 140px; }
+  .carga-global .lg-dd { width: 140px; height: 140px; }
 }
 @media (prefers-reduced-motion: reduce) { .carga-global { animation: none; } }
+
+/* Pantalla de carga con una línea de lo que está pasando (dar de baja, eliminar…). */
+.carga-con-texto { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; text-align: center; }
+.carga-con-texto p { margin: 0; font-size: 15px; font-weight: 600; color: var(--tinta-600); max-width: 28ch; }
+/* Ya no trabajan aquí: Reactivar y Eliminar juntos. */
+.inactivos .lista-servicios li { flex-wrap: wrap; }
+.inactivos .servicio-info { flex: 1; min-width: 0; }
+.acciones-inactivo { display: flex; gap: 8px; justify-content: flex-end; }
+.acciones-inactivo .btn { width: auto; padding: 0 14px; }
+/* En celular los botones van abajo, a lo ancho, y el nombre respira. */
+@media (max-width: 559.98px) {
+  .acciones-inactivo { flex-basis: 100%; }
+  .acciones-inactivo > * { flex: 1 1 0; min-width: 0; }
+  .acciones-inactivo .btn { width: 100%; }
+}
+.btn.boton-eliminar { color: var(--peligro-500); }

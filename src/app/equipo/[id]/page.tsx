@@ -7,7 +7,8 @@ import { contextoEncargado } from "@/lib/sesion";
 import { DIAS, horaCorta, horarioSugerido, type DiaHorario } from "@/lib/horarios";
 import { cambiarActivo } from "../acciones";
 import { FormularioEstilista } from "../FormularioEstilista";
-import { BotonBaja } from "../MasBarbero";
+import { BotonBaja, BotonEliminar } from "../MasBarbero";
+import { BotonEnviar } from "@/components/BotonEnviar";
 import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Estilista · Nura" };
@@ -81,13 +82,17 @@ export default async function EditarEstilista({ params, searchParams }: { params
           </div>
         )}
         {!esYo && !estilista.activo && (
-          <form action={cambiarActivo}>
-            <input type="hidden" name="id" value={estilista.id} />
-            <input type="hidden" name="activo" value="false" />
-            <button type="submit" className="btn btn-sec">
-              Volver a activar
-            </button>
-          </form>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <form action={cambiarActivo}>
+              <input type="hidden" name="id" value={estilista.id} />
+              <input type="hidden" name="activo" value="false" />
+              <BotonEnviar className="btn btn-sec" pantalla={`Regresando a ${estilista.nombre.split(" ")[0]} al equipo…`}>
+                Volver a activar
+              </BotonEnviar>
+            </form>
+            <BotonEliminar id={estilista.id} nombre={estilista.nombre} className="btn btn-sec boton-eliminar" />
+            <p className="meta">Eliminar borra su perfil y su historial de citas. Sus trabajos se quedan en tu portafolio.</p>
+          </div>
         )}
       </div>
       <BarraBarberia activa="equipo" soloEscritorio />
