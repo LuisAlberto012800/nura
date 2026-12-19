@@ -1288,3 +1288,17 @@ a.semana-celda:hover, a.semana-celda:focus-visible { background: color-mix(in sr
   .barra a.barra-mas { margin-top: 17px; position: relative; }
   .barra a.barra-mas::before { content: ""; position: absolute; left: 12px; right: 12px; top: -9px; border-top: 1px solid var(--borde-100); }
 }
+
+/* Animación de carga al cambiar de pantalla: cubre todo, centrada, en
+   celular, tableta y computadora. */
+.carga-global {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: var(--superficie-100);
+  animation: carga-aparece .15s ease-out;
+}
+@keyframes carga-aparece { from { opacity: 0; } }
+@media (min-width: 1024px) {
+  .carga-global .lg-dd, .pantalla-carga .lg-dd { width: 140px; height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { .carga-global { animation: none; } }

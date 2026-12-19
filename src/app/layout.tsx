@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { CargaNavegacion } from "@/components/CargaNavegacion";
 import "./globals.css";
 
 // Plus Jakarta Sans viaja con la app (licencia OFL), así no depende de Google Fonts.
@@ -34,7 +36,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-MX" className={jakarta.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Animación de carga en cada cambio de pantalla, en cualquier tamaño. */}
+        <Suspense fallback={null}>
+          <CargaNavegacion />
+        </Suspense>
+      </body>
     </html>
   );
 }
