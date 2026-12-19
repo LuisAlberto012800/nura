@@ -33,7 +33,7 @@ export function FormularioServicio({ inicial }: { inicial?: Inicial }) {
           ))}
         </select>
       </label>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
         <label className="campo">
           <span>Duración</span>
           <select id="duracion_min" name="duracion_min" defaultValue={String(inicial?.duracion_min ?? 60)}>

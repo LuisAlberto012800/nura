@@ -32,7 +32,7 @@ export function FormularioBloqueo({
       ) : (
         <input type="hidden" name="estilista_id" value={estilistaId} />
       )}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
         <label className="campo">
           <span>Desde</span>
           <select id="desde" name="desde" defaultValue="14:00">

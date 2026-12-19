@@ -90,7 +90,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
           </form>
         )}
       </div>
-      <BarraBarberia activa="cuenta" soloEscritorio />
+      <BarraBarberia activa="equipo" soloEscritorio />
     </main>
   );
 }

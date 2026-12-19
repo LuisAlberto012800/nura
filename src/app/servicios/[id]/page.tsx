@@ -41,7 +41,7 @@ export default async function EditarServicio({ params }: { params: Promise<{ id:
         </form>
         <p className="meta">Si solo quieres que no aparezca un tiempo, mejor ocúltalo con el interruptor en la lista.</p>
       </div>
-      <BarraBarberia activa="cuenta" soloEscritorio />
+      <BarraBarberia activa="servicios" soloEscritorio />
     </main>
   );
 }

@@ -78,7 +78,7 @@ export default async function Servicios() {
           <FormularioServicio />
         </section>
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="servicios" />
     </main>
   );
 }

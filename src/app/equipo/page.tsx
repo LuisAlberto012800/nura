@@ -194,7 +194,7 @@ export default async function Equipo() {
           </details>
         )}
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="equipo" />
     </main>
   );
 }

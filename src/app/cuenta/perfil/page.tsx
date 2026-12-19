@@ -89,7 +89,7 @@ export default async function MiPerfil() {
         )}
         {salon.rol === "estilista" && <SalirBarberia salon={salon.nombre} />}
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="perfil" />
     </main>
   );
 }

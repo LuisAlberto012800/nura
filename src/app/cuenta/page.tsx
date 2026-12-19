@@ -103,7 +103,7 @@ export default async function Cuenta() {
         <h2 className="etiqueta" style={{ marginBottom: -8 }}>Tu negocio</h2>
         <ul className="lista-servicios">
           {fila("/trabajos", "Portafolio", `${trabajos ?? 0} subidos · ${confirmados ?? 0} confirmados`)}
-          {fila("/agenda", "Agenda", "La semana de cada barbero y sus horas libres")}
+          {fila("/agenda", "Agenda", "Por día, semana o mes, de cada barbero")}
           {fila("/clientes", "Clientes", "Historial, notas e importar tu lista")}
           {fila("/servicios", "Servicios y precios", `${servicios ?? 0} activos`)}
           {fila("/equipo", "Equipo y horarios", `${equipo ?? 0} ${equipo === 1 ? "persona" : "personas"}`)}

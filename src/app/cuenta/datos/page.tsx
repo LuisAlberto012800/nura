@@ -36,7 +36,7 @@ export default async function Datos() {
         {data && <FormularioDatos datos={data} />}
         <UbicacionSalon guardada={ubicacion?.lat != null} />
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="datos" />
     </main>
   );
 }

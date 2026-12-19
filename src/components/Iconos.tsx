@@ -32,6 +32,7 @@ const TRAZOS = {
   salir: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
   seguidos: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11l2 2 4-4",
   campana: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20h4",
+  tijeras: "M9 6.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM8.4 8.1L20 17M8.4 15.9L20 7",
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

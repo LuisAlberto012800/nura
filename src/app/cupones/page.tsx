@@ -3,6 +3,7 @@ import { Encabezado } from "@/components/Encabezado";
 import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
+import { PestanasPromociones } from "@/components/PestanasPromociones";
 import { pesos } from "@/lib/formato";
 import { precioConCupon, textoDescuento, venceTexto, type Cupon } from "@/lib/cupones";
 import { hoyLocal } from "@/lib/tiempo";
@@ -27,6 +28,7 @@ export default async function Cupones() {
     <main className="pantalla">
       <div className="contenido">
         <Encabezado titulo="Cupones" volver="/hoy" />
+        <PestanasPromociones activa="cupones" />
         <p className="subtitulo" style={{ margin: 0 }}>Descuentos para un servicio o para todos. El precio con descuento se muestra exacto.</p>
 
         {cupones.length > 0 && (
@@ -85,7 +87,7 @@ export default async function Cupones() {
           {servicios.length > 0 ? <FormularioCupon servicios={servicios} /> : <p className="meta" style={{ margin: 0 }}>Primero agrega tus servicios con su precio.</p>}
         </section>
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="promociones" />
     </main>
   );
 }

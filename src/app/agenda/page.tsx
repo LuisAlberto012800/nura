@@ -19,11 +19,40 @@ import {
 import { cambiarEstado, quitarBloqueo } from "./acciones";
 import { duracionTexto } from "@/lib/formato";
 import { BloqueCita } from "./BloqueCita";
+import { VistaSemana } from "./VistaSemana";
+import { VistaMes } from "./VistaMes";
 
 export const metadata = { title: "Agenda · Nura" };
 export const dynamic = "force-dynamic";
 
 const ALTO_MEDIA_HORA = 48; // px por cada 30 minutos
+
+type Vista = "dia" | "semana" | "mes";
+const VISTAS: { clave: Vista; texto: string }[] = [
+  { clave: "dia", texto: "Día" },
+  { clave: "semana", texto: "Semana" },
+  { clave: "mes", texto: "Mes" },
+];
+const esVista = (v: string | undefined): v is Vista => v === "dia" || v === "semana" || v === "mes";
+
+// Lunes de la semana del día dado.
+const lunesDe = (dia: string) => sumarDias(dia, -((diaSemana(dia) + 6) % 7));
+// "2026-12-15" -> "2026-11-01" o "2027-01-01" según n.
+function mesMas(dia: string, n: number): string {
+  const d = new Date(`${dia.slice(0, 7)}-01T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 10);
+}
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const nombreMes = (dia: string) => MESES[Number(dia.slice(5, 7)) - 1];
+// "15 al 21 de diciembre" o "29 de diciembre al 4 de enero"
+function textoSemana(lunes: string): string {
+  const domingo = sumarDias(lunes, 6);
+  const a = Number(lunes.slice(8));
+  const z = Number(domingo.slice(8));
+  if (lunes.slice(0, 7) === domingo.slice(0, 7)) return `Del ${a} al ${z} de ${nombreMes(lunes)}`;
+  return `Del ${a} de ${nombreMes(lunes)} al ${z} de ${nombreMes(domingo)}`;
+}
 
 type Estilista = { id: string; nombre: string; usuario_id: string | null; horarios: { dia: number; inicio: string; fin: string }[] };
 type Cita = {
@@ -50,6 +79,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
 
   const hoy = hoyLocal();
   const dia = esDiaValido(sp.dia) ? sp.dia : hoy;
+  const vista: Vista = esVista(sp.vista) ? sp.vista : "dia";
 
   const { data: datosEquipo } = await supabase
     .from("estilistas")
@@ -90,8 +120,22 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   }
 
   const estilista = esBarbero ? mio! : (equipo.find((e) => e.id === sp.e) ?? mio ?? equipo[0]);
-  const desde = aInstante(dia, "00:00");
-  const hasta = aInstante(sumarDias(dia, 1), "00:00");
+  // Días que abarca la vista: uno, la semana de lunes a domingo o el mes
+  // completo (con los días de otros meses que llenan la primera y última fila).
+  const primeroMes = `${dia.slice(0, 7)}-01`;
+  const ultimoMes = sumarDias(mesMas(dia, 1), -1);
+  const diasVista =
+    vista === "dia"
+      ? [dia]
+      : vista === "semana"
+      ? Array.from({ length: 7 }, (_, i) => sumarDias(lunesDe(dia), i))
+      : (() => {
+          const lista: string[] = [];
+          for (let d = lunesDe(primeroMes); d <= sumarDias(lunesDe(ultimoMes), 6); d = sumarDias(d, 1)) lista.push(d);
+          return lista;
+        })();
+  const desde = aInstante(diasVista[0], "00:00");
+  const hasta = aInstante(sumarDias(diasVista[diasVista.length - 1], 1), "00:00");
 
   const [{ data: datosCitas }, { data: datosBloqueos }] = await Promise.all([
     supabase
@@ -155,7 +199,16 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   // Los días pasados se pueden consultar, pero no agendar.
   const pasado = dia < hoy;
   const diaParaAgendar = pasado ? hoy : dia;
-  const consulta = (d: string) => `/agenda?dia=${d}&e=${estilista.id}`;
+  const consulta = (d: string, v: Vista = vista) => `/agenda?vista=${v}&dia=${d}&e=${estilista.id}`;
+  const paso = (n: number) => (vista === "dia" ? sumarDias(dia, n) : vista === "semana" ? sumarDias(dia, 7 * n) : mesMas(dia, n));
+  const nombrePaso = vista === "dia" ? "Día" : vista === "semana" ? "Semana" : "Mes";
+  const titulo =
+    vista === "dia"
+      ? fechaLarga(dia)
+      : vista === "semana"
+      ? textoSemana(lunesDe(dia))
+      : `${nombreMes(dia).charAt(0).toUpperCase()}${nombreMes(dia).slice(1)} ${dia.slice(0, 4)}`;
+  const enEsteRango = diasVista.includes(hoy);
   const citaCancelada = sp.cancelada;
 
   // Barbero: arriba del calendario, sus citas de hoy y las reservas por confirmar.
@@ -247,18 +300,32 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
             ) : (
               <h1 className="titulo">Agenda</h1>
             )}
-            <p className="subtitulo">{fechaLarga(dia)}</p>
+            <p className="subtitulo">{titulo}</p>
           </div>
           <div className="fila" style={{ gap: 6 }}>
-            <Link className="boton-icono" href={consulta(sumarDias(dia, -1))} aria-label="Día anterior">
+            {!enEsteRango && (
+              <Link className="chip" href={consulta(hoy)}>
+                Hoy
+              </Link>
+            )}
+            <Link className="boton-icono" href={consulta(paso(-1))} aria-label={`${nombrePaso} anterior`}>
               <Icono nombre="atras" tamano={18} />
             </Link>
-            <Link className="boton-icono" href={consulta(sumarDias(dia, 1))} aria-label="Día siguiente">
+            <Link className="boton-icono" href={consulta(paso(1))} aria-label={`${nombrePaso} siguiente`}>
               <Icono nombre="siguiente" tamano={18} />
             </Link>
           </div>
         </div>
 
+        <nav className="segmentado vistas-agenda" aria-label="Ver agenda por">
+          {VISTAS.map((v) => (
+            <Link key={v.clave} href={consulta(dia, v.clave)} aria-current={v.clave === vista ? "page" : undefined}>
+              {v.texto}
+            </Link>
+          ))}
+        </nav>
+
+        {vista === "dia" && (
         <nav className="tira-dias" aria-label="Elegir día">
           {dias.map((d) => {
             const { corto, numero } = etiquetaDia(d);
@@ -276,11 +343,12 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
             );
           })}
         </nav>
+        )}
 
         {!esBarbero && equipo.length > 1 && (
           <nav className="chips-equipo" aria-label="Elegir estilista">
             {equipo.map((e) => (
-              <Link key={e.id} href={`/agenda?dia=${dia}&e=${e.id}`} className={`chip${e.id === estilista.id ? " activo" : ""}`}>
+              <Link key={e.id} href={`/agenda?vista=${vista}&dia=${dia}&e=${e.id}`} className={`chip${e.id === estilista.id ? " activo" : ""}`}>
                 {e.nombre.split(" ")[0]}
               </Link>
             ))}
@@ -311,6 +379,30 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
           <p className="aviso aviso-error" role="alert">No se pudo deshacer: ese horario ya lo ocupa otra cita.</p>
         )}
 
+        {vista === "semana" && (
+          <VistaSemana
+            dias={diasVista}
+            hoy={hoy}
+            horarios={estilista.horarios}
+            citas={citas}
+            bloqueos={bloqueos}
+            enlaceDia={(d) => consulta(d, "dia")}
+            enlaceNueva={(d, h) => `/agenda/nueva?dia=${d}&e=${estilista.id}&hora=${h}`}
+          />
+        )}
+        {vista === "mes" && (
+          <VistaMes
+            dias={diasVista}
+            mes={dia.slice(0, 7)}
+            hoy={hoy}
+            diasQueTrabaja={estilista.horarios.map((h) => h.dia)}
+            citas={citas}
+            enlaceDia={(d) => consulta(d, "dia")}
+          />
+        )}
+
+        {vista === "dia" && (
+        <>
         <p className="meta" style={{ margin: 0 }}>
           {pasado
             ? "Este día ya pasó. Puedes consultarlo, pero las citas nuevas son de hoy en adelante."
@@ -391,6 +483,8 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
             );
           })}
         </div>
+        </>
+        )}
 
       </div>
       <BarraBarberia activa={esBarbero ? "hoy" : "agenda"} />

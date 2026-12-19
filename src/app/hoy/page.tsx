@@ -156,7 +156,7 @@ export default async function Hoy() {
           <Icono nombre="agenda" tamano={22} />
           <span style={{ flex: 1, minWidth: 0 }}>
             <strong>Agenda</strong>
-            <span className="meta">La semana de cada barbero y sus horas libres</span>
+            <span className="meta">Por día, semana o mes, de cada barbero</span>
           </span>
           <Icono nombre="siguiente" tamano={18} />
         </Link>

@@ -5,6 +5,7 @@ import { TarjetaSellos } from "@/components/TarjetaSellos";
 import { Icono } from "@/components/Iconos";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
+import { PestanasPromociones } from "@/components/PestanasPromociones";
 import type { Beneficio, Tarjeta } from "@/lib/lealtad";
 import { agregarBeneficio, alternarTarjeta, borrarBeneficio, borrarTarjeta } from "./acciones";
 import { FormularioTarjeta } from "./FormularioTarjeta";
@@ -22,9 +23,10 @@ export default async function Lealtad() {
       <main className="pantalla">
         <div className="contenido">
           <Encabezado titulo="Tarjeta de lealtad" volver="/hoy" />
+          <PestanasPromociones activa="lealtad" />
           <p className="aviso" role="status">Esta función se activa cuando el equipo de Nura corre la actualización 0010.</p>
         </div>
-        <BarraBarberia activa="cuenta" />
+        <BarraBarberia activa="promociones" />
       </main>
     );
   }
@@ -46,6 +48,7 @@ export default async function Lealtad() {
     <main className="pantalla">
       <div className="contenido">
         <Encabezado titulo="Tarjeta de lealtad" volver="/hoy" />
+        <PestanasPromociones activa="lealtad" />
         <p className="subtitulo" style={{ margin: 0 }}>Un sello por cada asistencia. Al llegar al sello con regalo, el cliente recibe su beneficio. Marca los sellos desde la ficha de cada cliente.</p>
 
         {tarjetas.map((t) => (
@@ -124,7 +127,7 @@ export default async function Lealtad() {
           <FormularioTarjeta />
         </section>
       </div>
-      <BarraBarberia activa="cuenta" />
+      <BarraBarberia activa="promociones" />
     </main>
   );
 }
