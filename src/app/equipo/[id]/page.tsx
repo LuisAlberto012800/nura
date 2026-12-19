@@ -8,6 +8,7 @@ import { DIAS, horaCorta, horarioSugerido, type DiaHorario } from "@/lib/horario
 import { cambiarActivo } from "../acciones";
 import { FormularioEstilista } from "../FormularioEstilista";
 import { BotonBaja } from "../MasBarbero";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Estilista · Nura" };
 export const dynamic = "force-dynamic";
@@ -89,6 +90,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
           </form>
         )}
       </div>
+      <BarraBarberia activa="cuenta" soloEscritorio />
     </main>
   );
 }

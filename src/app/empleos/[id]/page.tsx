@@ -6,6 +6,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { textoTipo } from "@/lib/vacantes";
 import { FormularioPostulacion } from "../../vacantes/Formularios";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const metadata = { title: "Vacante · Nura" };
 export const dynamic = "force-dynamic";
@@ -65,6 +66,7 @@ export default async function Vacante({ params }: { params: Promise<{ id: string
           </section>
         )}
       </div>
+      <BarraClienta activa="tu" soloEscritorio />
     </main>
   );
 }

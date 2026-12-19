@@ -7,6 +7,7 @@ import { aInstante, hoyLocal, minutosAhora, sumarDias } from "@/lib/tiempo";
 import type { Ocupado, Turno } from "@/lib/disponibilidad";
 import { FormularioReserva } from "./FormularioReserva";
 import { sesionActual } from "@/lib/sesion";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reservar · Nura" };
@@ -64,6 +65,7 @@ export default async function Reservar({ params, searchParams }: { params: Promi
           />
         )}
       </div>
+      <BarraClienta activa="inicio" soloEscritorio />
     </main>
   );
 }

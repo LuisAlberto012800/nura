@@ -15,6 +15,7 @@ import { esSupervisor, vistaElegida } from "@/lib/supervisor";
 import { salonPorSlug } from "@/lib/publico";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
 import { enlaceWhatsApp, telefonoTexto, textoCabello, textoCategoria } from "@/lib/formato";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const dynamic = "force-dynamic";
 
@@ -233,6 +234,7 @@ export default async function PerfilBarbero({ params }: { params: Promise<{ slug
           </div>
         </div>
       </div>
+      <BarraClienta activa="inicio" soloEscritorio />
     </main>
   );
 }

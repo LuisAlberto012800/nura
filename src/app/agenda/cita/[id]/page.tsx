@@ -8,6 +8,7 @@ import { contextoBarberia, sesionActual } from "@/lib/sesion";
 import { duracionTexto, enlaceWhatsApp, pesos } from "@/lib/formato";
 import { aMinutos, diaLocal, fechaLarga, horaLocal } from "@/lib/tiempo";
 import { cambiarEstado } from "../../acciones";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Cita · Nura" };
 export const dynamic = "force-dynamic";
@@ -166,6 +167,7 @@ export default async function DetalleCita({ params }: { params: Promise<{ id: st
         )}
         {cita.estado === "no_asistio" && <Boton id={cita.id} estado="completada" texto="Sí vino: marcar como completada" clase="btn btn-sec" />}
       </div>
+      <BarraBarberia activa="hoy" soloEscritorio />
     </main>
   );
 }

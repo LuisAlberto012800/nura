@@ -10,12 +10,14 @@ const PESTANAS: { clave: "inicio" | "tu"; texto: string; href: string; icono: No
 
 // Barra inferior de quien busca servicio: Descubrir y Yo. Las reservas viven
 // dentro de Yo y en el menú de Descubrir.
-export function BarraClienta({ activa: pedida }: { activa: "inicio" | "citas" | "tu" }) {
+// soloEscritorio: en pantallas de detalle o públicas (perfil de barbería,
+// reservar, chat) la barra no aparece en celular, pero sí en computadora.
+export function BarraClienta({ activa: pedida, soloEscritorio = false }: { activa: "inicio" | "citas" | "tu"; soloEscritorio?: boolean }) {
   const activa = pedida === "citas" ? "tu" : pedida;
   return (
     <>
-    <ChipSupervisor vista="usuario" />
-    <nav className="barra barra-dos" aria-label="Secciones">
+    {!soloEscritorio && <ChipSupervisor vista="usuario" />}
+    <nav className={`barra barra-dos${soloEscritorio ? " barra-escritorio" : ""}`} aria-label="Secciones">
       {/* En computadora la barra se vuelve columna lateral, con el logotipo arriba. */}
       <span className="barra-logo" aria-hidden="true">
         <Logo alto={24} />

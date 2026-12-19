@@ -19,6 +19,7 @@ import { diaSemana, hoyLocal } from "@/lib/tiempo";
 import { TarjetaSellos } from "@/components/TarjetaSellos";
 import { resumenBeneficios, type Beneficio } from "@/lib/lealtad";
 import { precioConCupon, textoDescuento, venceTexto, type Cupon } from "@/lib/cupones";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const dynamic = "force-dynamic";
 
@@ -387,6 +388,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
           </div>
         )}
       </div>
+      <BarraClienta activa="inicio" soloEscritorio />
     </main>
   );
 }

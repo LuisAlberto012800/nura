@@ -5,6 +5,7 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { estadoChat, type AjustesChat } from "@/lib/chat";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const metadata = { title: "Chat · Nura" };
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export default async function Chat({ params }: { params: Promise<{ slug: string 
           avisoCerrado={`El chat está cerrado. Abre ${chat.horario}. Puedes reservar en su página a cualquier hora.`}
         />
       </div>
+      <BarraClienta activa="tu" soloEscritorio />
     </main>
   );
 }

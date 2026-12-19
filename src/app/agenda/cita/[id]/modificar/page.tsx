@@ -7,6 +7,7 @@ import { contextoBarberia } from "@/lib/sesion";
 import { diaLocal, horaLocal, minutosAhora } from "@/lib/tiempo";
 import { FormularioCita } from "../../../nueva/FormularioCita";
 import { datosParaCita } from "../../../nueva/datos";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Modificar cita · Nura" };
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function ModificarCita({ params }: { params: Promise<{ id: 
           />
         )}
       </div>
+      <BarraBarberia activa="hoy" soloEscritorio />
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
 import { Importador } from "./Importador";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Importar clientes · Nura" };
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ export default async function Importar() {
         </div>
         <Importador />
       </div>
+      <BarraBarberia activa="clientes" soloEscritorio />
     </main>
   );
 }

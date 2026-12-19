@@ -6,6 +6,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
 import { borrarServicio } from "../acciones";
 import { FormularioServicio } from "../FormularioServicio";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Editar servicio · Nura" };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function EditarServicio({ params }: { params: Promise<{ id:
         </form>
         <p className="meta">Si solo quieres que no aparezca un tiempo, mejor ocúltalo con el interruptor en la lista.</p>
       </div>
+      <BarraBarberia activa="cuenta" soloEscritorio />
     </main>
   );
 }

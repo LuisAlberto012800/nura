@@ -12,6 +12,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { duracionTexto, pesos, textoCabello, textoCategoria } from "@/lib/formato";
 import { medallaSalon, medallaTrabajo } from "@/lib/medallas";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const dynamic = "force-dynamic";
 
@@ -178,6 +179,7 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
           Reservar este trabajo
         </Link>
       </div>
+      <BarraClienta activa="inicio" soloEscritorio />
     </main>
   );
 }

@@ -8,6 +8,7 @@ import { esDiaValido, minutosAhora } from "@/lib/tiempo";
 import { FormularioCita } from "./FormularioCita";
 import { datosParaCita } from "./datos";
 import { SinDatos } from "@/components/SinDatos";
+import { BarraBarberia } from "@/components/BarraBarberia";
 
 export const metadata = { title: "Nueva cita · Nura" };
 export const dynamic = "force-dynamic";
@@ -54,6 +55,7 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
             />
           )}
       </div>
+      <BarraBarberia activa="hoy" soloEscritorio />
     </main>
   );
 }

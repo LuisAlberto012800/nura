@@ -6,6 +6,7 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { textoTipo } from "@/lib/vacantes";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const metadata = { title: "Vacantes para barberos · Nura" };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,7 @@ export default async function Empleos() {
           </ul>
         )}
       </div>
+      <BarraClienta activa="tu" soloEscritorio />
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { salonPorSlug } from "@/lib/publico";
 import { duracionTexto, enlaceWhatsApp, pesos } from "@/lib/formato";
 import { aInstante, esDiaValido, fechaLarga } from "@/lib/tiempo";
+import { BarraClienta } from "@/components/BarraClienta";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cita apartada · Nura" };
@@ -111,6 +112,7 @@ export default async function Listo({ params, searchParams }: { params: Promise<
           </Link>
         </div>
       </div>
+      <BarraClienta activa="tu" soloEscritorio />
     </main>
   );
 }
