@@ -68,3 +68,11 @@ export function cabellosGuardados(meta: Record<string, unknown> | undefined | nu
   const lista = Array.isArray(meta?.cabellos) ? (meta!.cabellos as unknown[]) : meta?.cabello ? [meta.cabello] : [];
   return lista.map(String).filter((c, i, a) => validos.includes(c) && a.indexOf(c) === i);
 }
+
+// Correo que llega en la dirección (por ejemplo desde "Olvidé mi contraseña").
+// Devuelve null si no parece correo, para no meter texto raro al formulario.
+export function correoValido(valor: string | undefined | null): string | null {
+  const correo = String(valor ?? "").trim().toLowerCase();
+  if (correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return null;
+  return correo;
+}

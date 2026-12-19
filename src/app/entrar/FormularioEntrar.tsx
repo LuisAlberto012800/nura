@@ -6,7 +6,17 @@ import type { Rol } from "@/lib/rol";
 import { entrarOCrear, type EstadoEntrar } from "./acciones";
 
 // Correo y contraseña. modo "crear" registra con el rol elegido; "entrar" inicia sesión.
-export function FormularioEntrar({ modo, rol, volver }: { modo: "entrar" | "crear"; rol?: Rol; volver?: string | null }) {
+export function FormularioEntrar({
+  modo,
+  rol,
+  volver,
+  correoInicial,
+}: {
+  modo: "entrar" | "crear";
+  rol?: Rol;
+  volver?: string | null;
+  correoInicial?: string | null;
+}) {
   const { estado, enviar, enviando } = useFormulario<EstadoEntrar>(entrarOCrear, {});
 
   return (
@@ -16,7 +26,7 @@ export function FormularioEntrar({ modo, rol, volver }: { modo: "entrar" | "crea
       {volver && <input type="hidden" name="volver" value={volver} />}
       <label className="campo">
         <span>Correo</span>
-        <input id="correo" name="correo" type="email" autoComplete="email" inputMode="email" required />
+        <input id="correo" name="correo" type="email" autoComplete="email" inputMode="email" defaultValue={correoInicial ?? undefined} required />
       </label>
       <label className="campo">
         <span>Contraseña</span>

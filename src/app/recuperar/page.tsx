@@ -18,7 +18,7 @@ export default function Recuperar() {
         </Link>
         <div>
           <h1 className="titulo">Recupera tu contraseña</h1>
-          <p className="subtitulo">Te mandamos un enlace a tu correo para que pongas una nueva.</p>
+          <p className="subtitulo">Escribe tu correo. Si tiene cuenta en Nura, te mandamos un enlace para poner una nueva.</p>
         </div>
         <FormularioRecuperar />
         <p className="meta" style={{ margin: 0 }}>Si entraste con Google o Facebook, no tienes contraseña: entra con el mismo botón.</p>

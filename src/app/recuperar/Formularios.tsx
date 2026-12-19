@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useFormulario } from "@/lib/useFormulario";
 import { guardarContrasena, pedirRecuperacion, type EstadoRecuperar } from "./acciones";
 
@@ -13,9 +14,27 @@ export function FormularioRecuperar() {
       </label>
       {estado.error && <p className="aviso aviso-error" role="alert">{estado.error}</p>}
       {estado.aviso && <p className="aviso aviso-azul" role="status">{estado.aviso}</p>}
-      <button className="btn" type="submit" disabled={enviando}>
-        {enviando ? "Un momento…" : "Mandar enlace"}
-      </button>
+      {estado.proveedor && (
+        <p className="aviso aviso-neutro" role="status">
+          Esta cuenta entra con {estado.proveedor}, así que no tiene contraseña. <Link href="/entrar">Entra con el botón de {estado.proveedor}</Link>.
+        </p>
+      )}
+      {estado.sinCuenta ? (
+        <div className="sin-cuenta" role="status">
+          <strong>{estado.sinCuenta} no tiene cuenta en Nura</strong>
+          <span>Puedes crear una cuenta nueva con este correo, o revisar si lo escribiste bien.</span>
+          <Link className="btn" href={`/registro?correo=${encodeURIComponent(estado.sinCuenta)}`}>
+            Crear cuenta con este correo
+          </Link>
+          <button className="btn btn-sec" type="submit" disabled={enviando}>
+            {enviando ? "Un momento…" : "Revisar otro correo"}
+          </button>
+        </div>
+      ) : (
+        <button className="btn" type="submit" disabled={enviando}>
+          {enviando ? "Un momento…" : "Continuar"}
+        </button>
+      )}
     </form>
   );
 }
