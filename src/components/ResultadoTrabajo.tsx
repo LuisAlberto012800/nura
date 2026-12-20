@@ -41,7 +41,14 @@ export function ResultadoTrabajo({ t, volver }: { t: DatosResultado; volver: str
         <div className="resultado-cabeza">
           <span style={{ minWidth: 0 }}>
             <span className="resultado-por">
-              Por: <strong>{quien}</strong>
+              Por:{" "}
+              {t.salon ? (
+                <Link href={t.estilista ? `/b/${t.salon.slug}/e/${t.estilista.id}` : `/b/${t.salon.slug}`} className="autor-enlace">
+                  <strong>{quien}</strong>
+                </Link>
+              ) : (
+                <strong>{quien}</strong>
+              )}
             </span>
             <span className="meta">{[t.distancia ? t.distancia.replace(/^a /, "A ") : null, t.salon && t.estilista ? t.salon.nombre : null, t.colonia].filter(Boolean).join(" · ")}</span>
           </span>

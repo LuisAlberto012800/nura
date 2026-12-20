@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Icono } from "@/components/Iconos";
-import { CarruselEquipo } from "@/components/CarruselEquipo";
 import { Regresar } from "@/components/Regresar";
 import { Verificado } from "@/components/Encabezado";
 import { BotonSeguir } from "@/components/BotonSeguir";
@@ -274,8 +273,24 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
           <section aria-labelledby="equipo">
             <div className="seccion-titulo" style={{ marginBottom: 4 }}>
               <h2 id="equipo">Quién te atiende</h2>
+              <span className="meta">{equipo.length === 1 ? "1 barbero" : `${equipo.length} barberos`}</span>
             </div>
-            <CarruselEquipo barberos={equipo.map((e) => ({ id: e.id, nombre: e.nombre, foto: e.foto_url, href: `/b/${slug}/e/${e.id}` }))} />
+            {/* Todos a la vista, sin deslizar: así se ve cuántos son. */}
+            <ul className="equipo-rejilla">
+              {equipo.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/b/${slug}/e/${e.id}`} className="equipo-barbero">
+                    {e.foto_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={e.foto_url} alt="" className="equipo-foto" />
+                    ) : (
+                      <span className="equipo-foto equipo-inicial">{e.nombre.charAt(0).toUpperCase()}</span>
+                    )}
+                    <span className="equipo-nombre">{e.nombre}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

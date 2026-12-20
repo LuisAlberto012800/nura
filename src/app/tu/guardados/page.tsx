@@ -25,8 +25,8 @@ type Guardado = {
     confirmacion: string;
     medalla_cliente: number | null;
     servicio: { nombre: string; precio: number } | null;
-    estilista: { nombre: string } | null;
-    salon: { nombre: string; whatsapp: string | null; local_verificado_en: string | null; identidad_verificada_en: string | null } | null;
+    estilista: { id: string; nombre: string } | null;
+    salon: { nombre: string; slug: string; whatsapp: string | null; local_verificado_en: string | null; identidad_verificada_en: string | null } | null;
   } | null;
 };
 
@@ -40,7 +40,7 @@ export default async function Guardados() {
   const { data } = await supabase
     .from("guardados")
     .select(
-      "trabajo:trabajos(id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), estilista:estilistas(nombre), salon:salones(nombre, whatsapp, local_verificado_en, identidad_verificada_en))",
+      "trabajo:trabajos(id, titulo, foto_despues, foto_antes, tipo_cabello, categoria, colonia, confirmacion, medalla_cliente, servicio:servicios(nombre, precio), estilista:estilistas(id, nombre), salon:salones(nombre, slug, whatsapp, local_verificado_en, identidad_verificada_en))",
     )
     .order("creado_en", { ascending: false })
     .limit(120);
@@ -66,7 +66,7 @@ export default async function Guardados() {
               <TarjetaTrabajo
                 key={t.id}
                 alto={ALTOS[i % ALTOS.length]}
-                t={{ ...t, salonNombre: t.salon?.nombre, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
+                t={{ ...t, salonNombre: t.salon?.nombre, salonSlug: t.salon?.slug, nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0 }}
               />
             ))}
           </Columnas>

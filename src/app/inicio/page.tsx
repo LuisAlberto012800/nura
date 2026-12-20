@@ -140,6 +140,7 @@ export default async function Descubrir({ searchParams }: { searchParams: Promis
   const items: ItemFeed[] = trabajos.map((t) => ({
     ...t,
     salonNombre: t.salon?.nombre,
+    salonSlug: t.salon?.slug,
     distancia: t.distanciaKm != null ? textoDistancia(t.distanciaKm) : undefined,
     nivel: t.salon ? medallaTrabajo(medallaSalon(t.salon), t.medalla_cliente, t.confirmacion) : 0,
     productos: productosDe.get(t.id) ?? [],

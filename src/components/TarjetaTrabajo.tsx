@@ -12,30 +12,48 @@ export type DatosTarjeta = {
   categoria: string;
   colonia: string;
   servicio: { nombre: string; precio: number } | null;
-  estilista: { nombre: string } | null;
+  estilista: { id?: string; nombre: string } | null;
   salonNombre?: string;
+  salonSlug?: string;
   nivel: number;
   distancia?: string;
 };
 
 // Tarjeta de un trabajo en el mosaico: foto, quién, qué, cabello, colonia y precio exacto.
+// Toda la tarjeta abre el trabajo, menos el nombre del barbero, que abre su
+// perfil (el enlace del trabajo cubre la tarjeta y el del barbero va encima).
 export function TarjetaTrabajo({ t, alto, conSalon = true }: { t: DatosTarjeta; alto?: number; conSalon?: boolean }) {
-  const quien = [t.estilista?.nombre.split(" ").slice(0, 2).join(" "), conSalon ? t.salonNombre : null].filter(Boolean).join(" · ");
+  const barbero = t.estilista?.nombre.split(" ").slice(0, 2).join(" ");
+  const perfil = t.estilista?.id && t.salonSlug ? `/b/${t.salonSlug}/e/${t.estilista.id}` : null;
+  const salon = conSalon ? t.salonNombre : null;
+  const que = t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria);
   return (
-    <Link href={`/t/${t.id}`} className="tarjeta-trabajo">
+    <article className="tarjeta-trabajo">
       <div className="foto" style={alto ? { height: alto } : { aspectRatio: "4 / 5" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={t.foto_despues} alt={`${t.servicio?.nombre ?? textoCategoria(t.categoria)} en cabello ${textoCabello(t.tipo_cabello)?.toLowerCase()}`} loading="lazy" decoding="async" />
         {t.foto_antes && <span className="sello">Antes / Después</span>}
       </div>
       <div className="cuerpo">
-        {quien && (
+        {(barbero || salon) && (
           <span className="autor">
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{quien}</span>
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {barbero && perfil ? (
+                <Link href={perfil} className="autor-enlace">
+                  {barbero}
+                </Link>
+              ) : (
+                barbero
+              )}
+              {barbero && salon ? " · " : ""}
+              {salon}
+            </span>
             {t.nivel > 0 && <Verificado />}
           </span>
         )}
-        <strong>{t.titulo ?? t.servicio?.nombre ?? textoCategoria(t.categoria)}</strong>
+        <Link href={`/t/${t.id}`} className="enlace-trabajo">
+          <strong>{que}</strong>
+        </Link>
         <span className="meta">
           {textoCabello(t.tipo_cabello)} · {t.distancia ?? t.colonia}
         </span>
@@ -46,6 +64,6 @@ export function TarjetaTrabajo({ t, alto, conSalon = true }: { t: DatosTarjeta; 
           </span>
         )}
       </div>
-    </Link>
+    </article>
   );
 }
