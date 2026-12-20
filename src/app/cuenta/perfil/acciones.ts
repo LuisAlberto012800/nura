@@ -45,3 +45,13 @@ export async function guardarMiFoto(url: string | null): Promise<{ error?: strin
   revalidatePath("/", "layout");
   return {};
 }
+
+// La barbería le propuso una foto: la acepta (pasa a ser su foto) o no.
+// La foto que deja de usarse se borra para cuidar el espacio.
+export async function responderFoto(form: FormData) {
+  const aceptar = form.get("respuesta") === "aceptar";
+  const { supabase, salon } = await contextoBarberia();
+  const { data: sobra } = await supabase.rpc("responder_foto", { p_salon: salon.id, p_aceptar: aceptar });
+  if (typeof sobra === "string") await borrarFoto(supabase, salon.id, sobra);
+  revalidatePath("/", "layout");
+}

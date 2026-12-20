@@ -6,6 +6,9 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { cabellosGuardados } from "@/lib/formato";
 import { ListaCabello } from "./ListaCabello";
+import { FormularioCelular } from "./FormularioCelular";
+import { FotoSubible } from "@/components/FotoSubible";
+import { guardarFotoPersonal } from "../acciones";
 
 export const metadata = { title: "Mi perfil · Nura" };
 export const dynamic = "force-dynamic";
@@ -27,7 +30,14 @@ export default async function MiPerfil() {
         <Encabezado titulo="Mi perfil" volver="/tu" />
 
         <div className="fila" style={{ gap: 14 }}>
-          <span className="avatar avatar-grande">{(nombre || cuenta?.email || "T").charAt(0).toUpperCase()}</span>
+          <FotoSubible
+            ruta={`perfiles/${user.id}`}
+            forma="circulo"
+            actual={(meta.foto as string | undefined) ?? null}
+            inicial={(nombre || cuenta?.email || "T").charAt(0).toUpperCase()}
+            guardar={guardarFotoPersonal}
+            tituloOpciones="Tu foto personal"
+          />
           <div style={{ minWidth: 0 }}>
             <strong style={{ fontSize: 18 }}>{nombre || "Tu cuenta"}</strong>
             <p className="meta" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -35,6 +45,11 @@ export default async function MiPerfil() {
             </p>
           </div>
         </div>
+
+        <section className="tarjeta" aria-labelledby="mi-celular">
+          <h2 id="mi-celular" className="etiqueta">Mi celular</h2>
+          <FormularioCelular actual={(meta.telefono as string | undefined) ?? null} />
+        </section>
 
         <section className="tarjeta" aria-labelledby="mi-cabello">
           <h2 id="mi-cabello" className="etiqueta">Mi cabello</h2>

@@ -5,7 +5,7 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
 import { urlBase } from "@/lib/url";
-import { cambiarActivo, responderSolicitud } from "./acciones";
+import { cambiarActivo, cancelarInvitacion, responderSolicitud } from "./acciones";
 import { DIAS, horaCorta } from "@/lib/horarios";
 import { textoTurnos, turnosDelDia } from "@/lib/disponibilidad";
 import { aInstante, hoyLocal, sumarDias } from "@/lib/tiempo";
@@ -51,7 +51,8 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
       .select("id, nombre, especialidades, activo, usuario_id, foto_url, horarios(dia, inicio, fin)")
       .eq("salon_id", salon.id)
       .order("creado_en"),
-    supabase.from("solicitudes").select("id, nombre, creado_en").eq("salon_id", salon.id).eq("estado", "pendiente").order("creado_en"),
+    // Todas las columnas: si falta la actualización 0015 no existe "origen".
+    supabase.from("solicitudes").select("*").eq("salon_id", salon.id).eq("estado", "pendiente").order("creado_en"),
     // Citas pendientes de cada quien (para la tarjeta y para avisar antes de dar de baja).
     supabase
       .from("citas")
@@ -70,7 +71,11 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
     pendientes.set(c.estilista_id, p);
   }
   const equipo = (data ?? []) as Estilista[];
-  const solicitudes = (dSolicitudes ?? []) as { id: string; nombre: string }[];
+  const pendientesTodas = (dSolicitudes ?? []) as { id: string; nombre: string; origen?: string }[];
+  // Las que mandó el barbero las responde el encargado; las que mandó la
+  // barbería (por celular) las responde el barbero.
+  const solicitudes = pendientesTodas.filter((s) => (s.origen ?? "barbero") === "barbero");
+  const invitadas = pendientesTodas.filter((s) => s.origen === "barberia");
   const sinCuenta = equipo.filter((e) => e.activo && !e.usuario_id);
   const activos = equipo.filter((e) => e.activo);
   const inactivos = equipo.filter((e) => !e.activo);
@@ -91,6 +96,28 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
           </p>
         </div>
         <AgregarBarbero invitacion={invitacion} salon={salon.nombre} />
+
+        {invitadas.length > 0 && (
+          <section className="tarjeta" aria-labelledby="invitadas">
+            <h2 id="invitadas" className="etiqueta">Invitaciones enviadas</h2>
+            <ul className="lista-pendientes">
+              {invitadas.map((i) => (
+                <li key={i.id} style={{ justifyContent: "space-between", gap: 12 }}>
+                  <span style={{ minWidth: 0 }}>
+                    <strong>{i.nombre}</strong>
+                    <span className="meta" style={{ display: "block" }}>Esperando que acepte</span>
+                  </span>
+                  <form action={cancelarInvitacion}>
+                    <input type="hidden" name="invitacion" value={i.id} />
+                    <BotonEnviar className="btn btn-texto" cargando="Cancelando…" style={{ color: "var(--tinta-600)", width: "auto" }}>
+                      Cancelar
+                    </BotonEnviar>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {solicitudes.map((sol) => (
           <section key={sol.id} className="tarjeta tarjeta-aviso" aria-label={`Solicitud de ${sol.nombre}`}>

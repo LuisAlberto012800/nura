@@ -8,6 +8,8 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { salonDelUsuario } from "@/lib/salon";
 import { salir } from "../hoy/acciones";
 import { FormularioUnirme } from "./FormularioUnirme";
+import { TarjetaInvitacion } from "@/components/TarjetaInvitacion";
+import { FormularioCelular } from "../tu/perfil/FormularioCelular";
 
 export const metadata = { title: "Únete a tu barbería · Nura" };
 export const dynamic = "force-dynamic";
@@ -24,8 +26,15 @@ export default async function Unirme() {
   if (!user) redirect("/registro/cuenta?rol=profesional");
   if (await salonDelUsuario(supabase, user.id)) redirect("/hoy");
 
-  const { data } = await supabase.from("solicitudes").select("id, estado, creado_en, salon:salones(nombre)").eq("usuario_id", user.id).order("creado_en", { ascending: false });
-  const solicitudes = (data ?? []) as unknown as Solicitud[];
+  const [{ data }, { data: dInvitaciones }] = await Promise.all([
+    supabase.from("solicitudes").select("*, salon:salones(nombre)").eq("usuario_id", user.id).order("creado_en", { ascending: false }),
+    // Invitaciones que le mandaron las barberías por su celular (actualización 0015).
+    supabase.rpc("mis_invitaciones"),
+  ]);
+  // Solo las solicitudes que mandó él; las invitaciones salen aparte.
+  const solicitudes = ((data ?? []) as unknown as (Solicitud & { origen?: string })[]).filter((s) => (s.origen ?? "barbero") === "barbero");
+  const invitaciones = (dInvitaciones ?? []) as { id: string; salon: string; colonia: string | null }[];
+  const celular = (user.user_metadata?.telefono as string | undefined) ?? null;
   const pendiente = solicitudes.find((s) => s.estado === "pendiente");
   const nombre = (user.user_metadata?.full_name ?? user.user_metadata?.name ?? "") as string;
 
@@ -33,6 +42,9 @@ export default async function Unirme() {
     <main className="pantalla">
       <div className="contenido" style={{ gap: 20 }}>
         <Logo alto={28} />
+        {invitaciones.map((i) => (
+          <TarjetaInvitacion key={i.id} id={i.id} salon={i.salon} colonia={i.colonia} />
+        ))}
         {pendiente ? (
           <>
             <span className="listo-check espera" aria-hidden="true">
@@ -58,6 +70,13 @@ export default async function Unirme() {
             <FormularioUnirme nombre={nombre} />
           </>
         )}
+        <section className="tarjeta" aria-labelledby="que-te-encuentren">
+          <h2 id="que-te-encuentren" className="etiqueta">Que tu barbería te encuentre</h2>
+          <p className="meta" style={{ margin: 0 }}>
+            {celular ? "Tu encargado puede invitarte escribiendo este celular en Nura." : "Guarda tu celular: tu encargado lo escribe en Nura y te llega su invitación aquí."}
+          </p>
+          <FormularioCelular actual={celular} />
+        </section>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "center" }}>
           <Link href="/empleos" className="meta" style={{ color: "var(--accion-500)", fontWeight: 700, textDecoration: "none" }}>
             Buscar trabajo en otra barbería

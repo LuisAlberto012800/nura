@@ -212,7 +212,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   const citaCancelada = sp.cancelada;
 
   // Barbero: arriba del calendario, sus citas de hoy y las reservas por confirmar.
-  const [{ data: dHoy }, { data: dPorConfirmar }] = esBarbero
+  const [{ data: dHoy }, { data: dPorConfirmar }, { data: dYo }] = esBarbero
     ? await Promise.all([
         supabase
           .from("citas")
@@ -232,8 +232,11 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
           .gte("inicio", aInstante(sumarDias(hoy, 1), "00:00"))
           .order("inicio")
           .limit(10),
+        // Su fila completa, para saber si la barbería le propuso una foto (0015).
+        supabase.from("estilistas").select("*").eq("id", estilista.id).maybeSingle(),
       ])
-    : [{ data: null }, { data: null }];
+    : [{ data: null }, { data: null }, { data: null }];
+  const fotoPropuesta = (dYo as { foto_propuesta?: string | null } | null)?.foto_propuesta ?? null;
   const citasHoy = (dHoy ?? []) as unknown as Cita[];
   const porConfirmar = (dPorConfirmar ?? []) as unknown as Cita[];
   const ahora = Date.now();
@@ -270,6 +273,22 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
               <h1 className="titulo">Hola, {estilista.nombre.split(" ")[0]}</h1>
               <p className="subtitulo">{fechaLarga(hoy)}</p>
             </div>
+            {sp.bienvenida && (
+              <p className="aviso aviso-exito" role="status" style={{ margin: 0 }}>
+                Ya eres parte del equipo de {salon.nombre}. Aquí ves tus citas de hoy y tu agenda.
+              </p>
+            )}
+            {fotoPropuesta && (
+              <Link href="/cuenta/perfil#foto-propuesta" className="tarjeta tarjeta-aviso propuesta-foto enlace-tarjeta">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={fotoPropuesta} alt="" className="propuesta-miniatura" />
+                <span style={{ minWidth: 0, flex: 1 }}>
+                  <strong style={{ display: "block" }}>{salon.nombre} propone una foto para tu perfil</strong>
+                  <span className="meta">Tócala para verla y decidir si la usas.</span>
+                </span>
+                <Icono nombre="siguiente" tamano={18} />
+              </Link>
+            )}
             {porConfirmar.length > 0 && (
               <section className="tarjeta tarjeta-aviso" aria-labelledby="por-confirmar">
                 <h2 id="por-confirmar" className="etiqueta">

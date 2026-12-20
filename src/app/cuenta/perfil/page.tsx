@@ -9,7 +9,8 @@ import { FormularioEstilista } from "@/app/equipo/FormularioEstilista";
 import { FormularioPerfil } from "./FormularioPerfil";
 import { SalirBarberia } from "./SalirBarberia";
 import { FotoSubible } from "@/components/FotoSubible";
-import { guardarMiFoto } from "./acciones";
+import { guardarMiFoto, responderFoto } from "./acciones";
+import { BotonEnviar } from "@/components/BotonEnviar";
 
 export const metadata = { title: "Mi perfil · Nura" };
 export const dynamic = "force-dynamic";
@@ -47,9 +48,47 @@ export default async function MiPerfil() {
         <h1 className="titulo">Mi perfil</h1>
         {yo ? (
           <>
+            {(yo as { foto_propuesta?: string | null }).foto_propuesta && (
+              <section className="tarjeta tarjeta-aviso" id="foto-propuesta" aria-labelledby="titulo-propuesta">
+                <strong id="titulo-propuesta" style={{ fontSize: 16 }}>{salon.nombre} propone una foto nueva para tu perfil</strong>
+                <div className="comparar-fotos">
+                  <figure>
+                    {yo.foto_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={yo.foto_url} alt="Tu foto de ahora" />
+                    ) : (
+                      <span className="avatar">{yo.nombre.charAt(0).toUpperCase()}</span>
+                    )}
+                    <figcaption>Ahora</figcaption>
+                  </figure>
+                  <Icono nombre="siguiente" tamano={20} />
+                  <figure>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={(yo as { foto_propuesta: string }).foto_propuesta} alt="La foto que propone tu barbería" />
+                    <figcaption>Propuesta</figcaption>
+                  </figure>
+                </div>
+                <span className="meta">Sale en la página de la barbería y junto a tus trabajos. Solo se usa si la aceptas.</span>
+                <form action={responderFoto}>
+                  <input type="hidden" name="respuesta" value="aceptar" />
+                  <BotonEnviar cargando="Guardando…" pantalla="Poniendo tu foto nueva…">
+                    Usar esta foto
+                  </BotonEnviar>
+                </form>
+                <form action={responderFoto}>
+                  <input type="hidden" name="respuesta" value="rechazar" />
+                  <BotonEnviar className="btn btn-texto ancho" cargando="Un momento…" style={{ color: "var(--tinta-600)" }}>
+                    Prefiero la mía
+                  </BotonEnviar>
+                </form>
+              </section>
+            )}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
               <FotoSubible salonId={salon.id} carpeta="perfil" forma="circulo" actual={yo.foto_url} inicial={yo.nombre.charAt(0).toUpperCase()} guardar={guardarMiFoto} />
               <span className="meta">Sale en la página de {salon.nombre} y junto a tus trabajos.</span>
+              <Link href="/tu/perfil" className="meta" style={{ color: "var(--accion-500)", fontWeight: 700, textDecoration: "none" }}>
+                Tu foto personal y tu celular
+              </Link>
             </div>
             <FormularioPerfil nombre={yo.nombre} especialidades={yo.especialidades ?? []} acerca={(yo as { acerca?: string | null }).acerca ?? null} />
             {decideSuHorario ? (

@@ -5,7 +5,10 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
 import { DIAS, horaCorta, horarioSugerido, type DiaHorario } from "@/lib/horarios";
-import { cambiarActivo } from "../acciones";
+import { cambiarActivo, guardarFotoBarbero, retirarPropuesta } from "../acciones";
+import { FotoSubible } from "@/components/FotoSubible";
+import { FormularioInvitar } from "../FormularioInvitar";
+import { urlBase } from "@/lib/url";
 import { FormularioEstilista } from "../FormularioEstilista";
 import { BotonBaja, BotonEliminar } from "../MasBarbero";
 import { BotonEnviar } from "@/components/BotonEnviar";
@@ -18,7 +21,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
   if (!supabaseConfigurado) return <SinConfigurar />;
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase, user } = await contextoEncargado();
+  const { supabase, user, salon } = await contextoEncargado();
 
   // Las reglas de la base de datos solo devuelven estilistas del salón propio.
   const { data: estilista } = await supabase
@@ -39,6 +42,9 @@ export default async function EditarEstilista({ params, searchParams }: { params
           : { dia: d.valor, atiende: false, inicio: "10:00", fin: "20:00" };
       });
   const esYo = estilista.usuario_id === user.id;
+  const primero = String(estilista.nombre).split(" ")[0];
+  const propuesta = (estilista as { foto_propuesta?: string | null }).foto_propuesta ?? null;
+  const invitacion = `${await urlBase()}/unirme/${salon.slug}`;
   const { count: pendientes } = await supabase
     .from("citas")
     .select("id", { count: "exact", head: true })
@@ -58,6 +64,40 @@ export default async function EditarEstilista({ params, searchParams }: { params
           {esYo && <p className="subtitulo">Este es tu perfil.</p>}
           {!esYo && estilista.usuario_id && <p className="subtitulo">Tiene cuenta en Nura: ve la agenda y sube sus trabajos. El horario solo lo cambias tú.</p>}
         </div>
+        <section className="foto-barbero" aria-label={`Foto de ${primero}`}>
+          <FotoSubible
+            salonId={salon.id}
+            carpeta="perfil"
+            forma="circulo"
+            actual={estilista.foto_url ?? null}
+            inicial={primero.charAt(0).toUpperCase()}
+            guardar={guardarFotoBarbero.bind(null, estilista.id)}
+            tituloOpciones={esYo ? "Tu foto de perfil" : `Foto de ${primero}`}
+          />
+          <span className="meta">
+            {esYo
+              ? "Tu foto en la página de la barbería."
+              : estilista.usuario_id
+                ? `Sale en tu página. Si la cambias, ${primero} tiene que aceptarla desde su perfil.`
+                : "Sale en tu página y junto a sus trabajos."}
+          </span>
+        </section>
+        {propuesta && (
+          <section className="tarjeta propuesta-foto" aria-label="Foto esperando respuesta">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={propuesta} alt="" className="propuesta-miniatura" />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <strong>Esperando que {primero} acepte esta foto</strong>
+              <span className="meta" style={{ display: "block" }}>Mientras tanto sigue su foto de ahora.</span>
+            </div>
+            <form action={retirarPropuesta}>
+              <input type="hidden" name="id" value={estilista.id} />
+              <BotonEnviar className="btn btn-texto" cargando="Un momento…" style={{ color: "var(--tinta-600)", width: "auto" }}>
+                Retirar
+              </BotonEnviar>
+            </form>
+          </section>
+        )}
         {sp.nuevo && (
           <p className="aviso aviso-exito" role="status" style={{ margin: 0 }}>
             Ya es parte de tu equipo. Revisa su horario y toca Guardar.
@@ -74,6 +114,15 @@ export default async function EditarEstilista({ params, searchParams }: { params
           horario={horario}
           esSugerido={esSugerido}
         />
+        {!esYo && !estilista.usuario_id && estilista.activo && (
+          <section className="tarjeta" aria-labelledby="ligar-cuenta">
+            <h2 id="ligar-cuenta" className="etiqueta">¿{primero} ya tiene cuenta en Nura?</h2>
+            <p className="meta" style={{ margin: 0 }}>
+              Mándale una invitación a su celular. Al aceptarla, este perfil queda ligado a su cuenta: conserva su horario y sus citas, y ve su agenda.
+            </p>
+            <FormularioInvitar invitacion={invitacion} salon={salon.nombre} estilista={estilista.id} />
+          </section>
+        )}
 
         {!esYo && estilista.activo && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

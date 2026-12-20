@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Icono } from "./Iconos";
 import { Ventana } from "./Ventana";
 import { AjustarFoto } from "./AjustarFoto";
@@ -9,23 +10,34 @@ import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
 // Foto que se cambia con un toque: de perfil (círculo) o de portada (banda ancha).
-// Se reduce en el teléfono, se sube a la carpeta del salón y se guarda.
+// Se reduce en el teléfono, se sube a la carpeta del salón (o a `ruta`, por
+// ejemplo la carpeta personal perfiles/<cuenta>) y se guarda.
+// Si `guardar` responde { propuesta: true }, la foto quedó esperando que el
+// barbero la acepte: la que se ve no cambia y la pantalla se actualiza.
 export function FotoSubible({
   salonId,
   carpeta,
+  ruta,
   actual,
   forma,
   inicial,
   guardar,
+  tituloOpciones,
 }: {
-  salonId: string;
-  carpeta: "perfil" | "portada";
+  salonId?: string;
+  carpeta?: "perfil" | "portada";
+  ruta?: string;
   actual: string | null;
   forma: "circulo" | "portada";
   inicial?: string;
-  guardar: (url: string | null) => Promise<{ error?: string }>;
+  guardar: (url: string | null) => Promise<{ error?: string; propuesta?: boolean }>;
+  tituloOpciones?: string;
 }) {
+  const router = useRouter();
   const [foto, setFoto] = useState(actual);
+  // Si la foto cambia desde otro lado (por ejemplo, al aceptar la que propuso
+  // la barbería), se muestra la nueva.
+  useEffect(() => setFoto(actual), [actual]);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, iniciar] = useTransition();
@@ -61,16 +73,19 @@ export function FotoSubible({
     setPorAjustar(null);
     setSubiendo(true);
     try {
-      const ruta = `${salonId}/${carpeta}/${crypto.randomUUID()}.jpg`;
+      const archivo = `${ruta ?? `${salonId}/${carpeta}`}/${crypto.randomUUID()}.jpg`;
       const { error: errorSubida } = await crearClienteNavegador()
         .storage.from("trabajos")
-        .upload(ruta, cuerpo, { contentType: "image/jpeg", cacheControl: "31536000" });
+        .upload(archivo, cuerpo, { contentType: "image/jpeg", cacheControl: "31536000" });
       if (errorSubida) throw errorSubida;
-      const url = `${SUPABASE_URL}/storage/v1/object/public/trabajos/${ruta}`;
+      const url = `${SUPABASE_URL}/storage/v1/object/public/trabajos/${archivo}`;
       const r = await guardar(url);
       if (r.error) throw new Error(r.error);
-      setFoto(url);
-      iniciar(() => {});
+      if (r.propuesta) iniciar(() => router.refresh());
+      else {
+        setFoto(url);
+        iniciar(() => {});
+      }
     } catch (x) {
       setError(x instanceof Error && x.message.length < 120 ? x.message : "No se pudo subir la foto. Revisa tu internet e intenta de nuevo.");
     } finally {
@@ -114,7 +129,7 @@ export function FotoSubible({
       )}
       {opciones && (
         <Ventana
-          titulo={esPerfil ? "Tu foto de perfil" : "Foto de portada"}
+          titulo={tituloOpciones ?? (esPerfil ? "Tu foto de perfil" : "Foto de portada")}
           onCerrar={() => setOpciones(false)}
           acciones={
             <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={() => setOpciones(false)}>

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sesionActual } from "@/lib/sesion";
-import { salonDelUsuario } from "@/lib/salon";
+import { limpiarTelefono, salonDelUsuario } from "@/lib/salon";
+import { borrarFoto, fotoDelSalon } from "@/lib/fotos";
 import { DIAS, HORAS } from "@/lib/horarios";
 import { dentroDeTurno, turnosDelDia } from "@/lib/disponibilidad";
 import { aInstante, diaLocal, etiquetaDia, horaLocal, hoyLocal } from "@/lib/tiempo";
@@ -20,7 +21,7 @@ async function contexto() {
   if (!user) redirect("/entrar");
   const salon = await salonDelUsuario(supabase, user.id);
   if (!salon) redirect("/alta");
-  return { supabase, salon };
+  return { supabase, salon, user };
 }
 
 function leerDatos(form: FormData) {
@@ -194,4 +195,79 @@ export async function responderSolicitud(form: FormData) {
   const { data } = await supabase.rpc("responder_solicitud", { p_solicitud: id, p_aceptar: aceptar, p_estilista: estilista });
   refrescar();
   if (aceptar && data) redirect(`/equipo/${data}?nuevo=1`);
+}
+
+// ---------- Invitar por celular a un barbero que ya tiene cuenta ---------
+export type EstadoInvitar = { enviada?: string; error?: string; sinCuenta?: boolean };
+
+const ERRORES_INVITAR: Record<string, string> = {
+  celular_invalido: "Escribe los 10 dígitos de su celular.",
+  celular_no_encontrado: "Ese celular no tiene cuenta en Nura. Mándale el enlace para que se registre.",
+  celular_repetido: "Hay más de una cuenta con ese celular. Mándale el enlace para que mande la solicitud desde su cuenta.",
+  eres_tu: "Ese es tu celular.",
+  ya_es_parte: "Ya es parte de tu equipo.",
+  en_otra_barberia: "Ya está en el equipo de otra barbería en Nura. Tiene que salir de esa primero, desde su Mi perfil.",
+  perfil_ocupado: "Ese perfil ya está ligado a otra cuenta.",
+  demasiadas_invitaciones: "Tienes muchas invitaciones sin responder. Cancela alguna antes de mandar otra.",
+  sin_permiso: "Solo el encargado puede invitar barberos.",
+};
+
+export async function invitarPorCelular(_: EstadoInvitar, form: FormData): Promise<EstadoInvitar> {
+  const celular = limpiarTelefono(String(form.get("celular") ?? ""));
+  if (!celular) return { error: ERRORES_INVITAR.celular_invalido };
+  const estilista = String(form.get("estilista") ?? "") || null;
+  const { supabase, salon } = await contexto();
+  const { data, error } = await supabase.rpc("invitar_por_celular", { p_salon: salon.id, p_celular: celular, p_estilista: estilista });
+  if (error) {
+    const clave = Object.keys(ERRORES_INVITAR).find((k) => error.message.includes(k));
+    if (!clave) return { error: "No pudimos mandar la invitación. Revisa que la actualización 0015 esté corrida e intenta de nuevo." };
+    return { error: ERRORES_INVITAR[clave], sinCuenta: clave === "celular_no_encontrado" || clave === "celular_repetido" };
+  }
+  revalidatePath("/equipo");
+  return { enviada: String(data ?? "") || "tu barbero" };
+}
+
+export async function cancelarInvitacion(form: FormData) {
+  const id = String(form.get("invitacion") ?? "");
+  const { supabase } = await contexto();
+  await supabase.rpc("cancelar_invitacion", { p_solicitud: id });
+  revalidatePath("/equipo");
+}
+
+// ---------- Foto del barbero en la página de la barbería -----------------
+// Sin cuenta: el encargado la pone directo. Con cuenta: queda como propuesta
+// hasta que el barbero la acepte (la base de datos lo asegura también).
+export async function guardarFotoBarbero(id: string, url: string | null): Promise<{ error?: string; propuesta?: boolean }> {
+  const { supabase, salon, user } = await contexto();
+  if (salon.rol !== "dueno") return { error: "Solo el encargado cambia la foto de su equipo." };
+  if (url && !fotoDelSalon(url, salon.id)) return { error: "No pudimos guardar la foto. Intenta de nuevo." };
+  const { data: e } = await supabase.from("estilistas").select("*").eq("id", id).eq("salon_id", salon.id).maybeSingle();
+  if (!e) return { error: "Este barbero ya no está en tu equipo." };
+  const fila = e as { usuario_id: string | null; foto_url: string | null; foto_propuesta?: string | null };
+
+  if (fila.usuario_id && fila.usuario_id !== user.id) {
+    if (!url) return { error: "Esa foto solo la puede quitar quien la usa, desde su perfil." };
+    if (!("foto_propuesta" in fila)) return { error: "Para proponerle una foto falta correr la actualización 0015 en Supabase." };
+    const { error } = await supabase.from("estilistas").update({ foto_propuesta: url }).eq("id", id).eq("salon_id", salon.id);
+    if (error) return { error: "No pudimos guardar la foto. Intenta de nuevo." };
+    if (fila.foto_propuesta && fila.foto_propuesta !== url) await borrarFoto(supabase, salon.id, fila.foto_propuesta);
+    revalidatePath(`/equipo/${id}`);
+    return { propuesta: true };
+  }
+
+  const { error } = await supabase.from("estilistas").update({ foto_url: url }).eq("id", id).eq("salon_id", salon.id);
+  if (error) return { error: "No pudimos guardar la foto. Intenta de nuevo." };
+  if (fila.foto_url && fila.foto_url !== url) await borrarFoto(supabase, salon.id, fila.foto_url);
+  refrescar();
+  return {};
+}
+
+// El encargado retira la foto que le propuso al barbero.
+export async function retirarPropuesta(form: FormData) {
+  const id = String(form.get("id") ?? "");
+  const { supabase, salon } = await contexto();
+  const { data } = await supabase.from("estilistas").select("foto_propuesta").eq("id", id).eq("salon_id", salon.id).maybeSingle();
+  await supabase.from("estilistas").update({ foto_propuesta: null }).eq("id", id).eq("salon_id", salon.id);
+  await borrarFoto(supabase, salon.id, (data as { foto_propuesta?: string | null } | null)?.foto_propuesta);
+  revalidatePath(`/equipo/${id}`);
 }

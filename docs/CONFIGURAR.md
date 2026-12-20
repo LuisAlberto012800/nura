@@ -42,6 +42,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0012_productos_del_trabajo.sql` | Productos usados en cada trabajo (opcional al subirlo); salen en búsquedas y en el trabajo |
 | `0013_segunda_foto.sql` | Hasta 2 fotos por trabajo sin necesidad de antes y después |
 | `0014_correo_registrado.sql` | "Olvidé mi contraseña" revisa si el correo tiene cuenta y, si no, ofrece crearla |
+| `0015_invitar_por_celular_y_fotos.sql` | Invitar barberos con cuenta por su celular; foto personal; la foto que pone el encargado la acepta el barbero |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 

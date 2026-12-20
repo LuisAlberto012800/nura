@@ -7,6 +7,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { salir } from "./acciones";
 import { cabellosGuardados, textoCabello } from "@/lib/formato";
+import { TarjetaInvitacion } from "@/components/TarjetaInvitacion";
 
 export const metadata = { title: "Tú · Nura" };
 export const dynamic = "force-dynamic";
@@ -23,7 +24,10 @@ export default async function Tu() {
   const cabellos = cabellosGuardados(user.user_metadata);
   const nombre = (user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Tú") as string;
   // Su próxima reserva, para verla sin entrar (si falta la actualización 0008, no sale).
-  const { data: dCitas } = await supabase.rpc("mis_citas");
+  // Invitaciones de barberías (si falta la actualización 0015, no salen).
+  const [{ data: dCitas }, { data: dInvitaciones }] = await Promise.all([supabase.rpc("mis_citas"), supabase.rpc("mis_invitaciones")]);
+  const invitaciones = (dInvitaciones ?? []) as { id: string; salon: string; colonia: string | null }[];
+  const foto = user.user_metadata?.foto as string | undefined;
   const ahora = Date.now();
   const proximas = ((dCitas ?? []) as { inicio: string; fin: string; estado: string; salon: string }[])
     .filter((c) => Date.parse(c.fin) >= ahora && (c.estado === "por_confirmar" || c.estado === "confirmada"))
@@ -34,7 +38,14 @@ export default async function Tu() {
     <main className="pantalla">
       <div className="contenido">
         <div className="fila" style={{ gap: 14 }}>
-          <span className="avatar avatar-grande">{nombre.charAt(0).toUpperCase()}</span>
+          {foto ? (
+            <span className="avatar-foto avatar-foto-grande">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={foto} alt="" />
+            </span>
+          ) : (
+            <span className="avatar avatar-grande">{nombre.charAt(0).toUpperCase()}</span>
+          )}
           <div style={{ minWidth: 0 }}>
             <h1 className="titulo" style={{ fontSize: 22 }}>
               {nombre.includes("@") ? "Tu cuenta" : nombre.split(" ")[0]}
@@ -44,6 +55,10 @@ export default async function Tu() {
             </p>
           </div>
         </div>
+
+        {invitaciones.map((i) => (
+          <TarjetaInvitacion key={i.id} id={i.id} salon={i.salon} colonia={i.colonia} />
+        ))}
 
         <ul className="filas-iconos">
           <li>

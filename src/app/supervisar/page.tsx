@@ -42,6 +42,7 @@ export default async function Supervisar() {
     ["0012 · productos del trabajo", sinError(supabase.from("trabajos").select("productos").limit(1))],
     ["0013 · segunda foto", sinError(supabase.from("trabajos").select("foto_extra").limit(1))],
     ["0014 · correo registrado", sinError(supabase.rpc("correo_registrado", { p_correo: "revision@nura.mx" }))],
+    ["0015 · invitar por celular y fotos", sinError(supabase.rpc("mis_invitaciones"))],
   ].map(async ([nombre, ok]) => [nombre as string, await ok] as const));
 
   // Solo se revisa si cada dato existe; nunca se muestra su valor.
