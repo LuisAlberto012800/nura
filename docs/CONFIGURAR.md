@@ -46,6 +46,8 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0016_cancelar_mi_cita.sql` | El cliente cancela su reservación desde Mis reservaciones; la barbería ve que la canceló el cliente |
 | `0017_citas_en_vivo.sql` | Hoy y Agenda se actualizan solas al momento en que entra, cambia o se cancela una cita |
 
+Para saber cuáles ya corriste: pega `supabase/revisar_actualizaciones.sql` en el SQL Editor y toca Run. Dice "Corrida" o "Falta" en cada una; corre en orden las que digan "Falta". Esa consulta solo lee, no cambia nada.
+
 **¿Cuáles ya corriste?** En SQL Editor pega y corre `supabase/revisar.sql`: dice "Corrida" o "Falta" para cada una. Solo consulta, no cambia nada.
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
