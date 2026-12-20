@@ -6,36 +6,55 @@ import { Ventana } from "@/components/Ventana";
 import { FormularioNuevo } from "./FormularioNuevo";
 import { FormularioInvitar } from "./FormularioInvitar";
 
-// Un solo botón para sumar gente: por su celular (si ya tiene cuenta le llega
-// la invitación; si no, ahí mismo sale el enlace) o sin cuenta.
+type Paso = "elegir" | "invitar" | "nuevo";
+
+// Agregar barbero: primero solo dos botones, y cada uno abre su formulario.
+// - Enviar invitación: por su celular. Si ya tiene cuenta le llega; si no,
+//   ahí mismo sale el enlace.
+// - Crear un nuevo barbero: sin cuenta, el encargado maneja su agenda.
 export function AgregarBarbero({ invitacion, salon }: { invitacion: string; salon: string }) {
-  const [abierto, setAbierto] = useState(false);
+  const [paso, setPaso] = useState<Paso | null>(null);
+  const cerrar = () => setPaso(null);
+  const titulo = paso === "invitar" ? "Enviar invitación" : paso === "nuevo" ? "Crear un nuevo barbero" : "Agregar barbero";
   return (
     <>
-      <button type="button" className="btn" onClick={() => setAbierto(true)}>
+      <button type="button" className="btn" onClick={() => setPaso("elegir")}>
         <Icono nombre="mas" tamano={18} />
         Agregar barbero
       </button>
-      {abierto && (
+      {paso && (
         <Ventana
-          titulo="Agregar barbero"
-          onCerrar={() => setAbierto(false)}
+          titulo={titulo}
+          onCerrar={cerrar}
           acciones={
-            <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={() => setAbierto(false)}>
-              Cerrar
-            </button>
+            paso === "elegir" ? (
+              <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={cerrar}>
+                Cerrar
+              </button>
+            ) : (
+              <button type="button" className="btn btn-texto ancho" style={{ color: "var(--tinta-600)" }} onClick={() => setPaso("elegir")}>
+                Atrás
+              </button>
+            )
           }
         >
-          <div className="agregar-opcion">
-            <strong>Con su celular</strong>
-            <span className="meta">Escribe su celular y le llega tu invitación. Al aceptarla ve su agenda y sube sus trabajos.</span>
-            <FormularioInvitar invitacion={invitacion} salon={salon} />
-          </div>
-          <div className="agregar-opcion">
-            <strong>Lo manejas tú, sin cuenta</strong>
-            <span className="meta">Tú manejas su agenda. Después puede ligar su cuenta.</span>
-            <FormularioNuevo />
-          </div>
+          {paso === "elegir" && (
+            <div className="agregar-botones">
+              <button type="button" className="btn" onClick={() => setPaso("invitar")} autoFocus>
+                Enviar invitación
+              </button>
+              <button type="button" className="btn btn-sec" onClick={() => setPaso("nuevo")}>
+                Crear un nuevo barbero
+              </button>
+            </div>
+          )}
+          {paso === "invitar" && <FormularioInvitar invitacion={invitacion} salon={salon} enfocar />}
+          {paso === "nuevo" && (
+            <>
+              <span className="meta">Tú manejas su agenda. Después puede ligar su cuenta.</span>
+              <FormularioNuevo />
+            </>
+          )}
         </Ventana>
       )}
     </>

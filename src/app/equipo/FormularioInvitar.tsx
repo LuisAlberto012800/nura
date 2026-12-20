@@ -11,7 +11,7 @@ import { invitarPorCelular, type EstadoInvitar } from "./acciones";
 // `estilista`: para ligar la cuenta a un perfil que ya existe (sin cuenta).
 // La opción "Todavía no tiene cuenta" (el enlace) solo aparece cuando ninguna
 // cuenta de Nura tiene ese celular.
-export function FormularioInvitar({ invitacion, salon, estilista }: { invitacion: string; salon: string; estilista?: string }) {
+export function FormularioInvitar({ invitacion, salon, estilista, enfocar }: { invitacion: string; salon: string; estilista?: string; enfocar?: boolean }) {
   const [estado, enviar] = useActionState<EstadoInvitar, FormData>(invitarPorCelular, {});
   const mensaje = `Únete al equipo de ${salon} en Nura para ver tu agenda: ${invitacion}`;
   return (
@@ -19,7 +19,7 @@ export function FormularioInvitar({ invitacion, salon, estilista }: { invitacion
       {estilista && <input type="hidden" name="estilista" value={estilista} />}
       <label className="campo">
         <span>Su celular</span>
-        <input name="celular" type="tel" inputMode="tel" autoComplete="off" placeholder="33 1234 5678" maxLength={20} required />
+        <input name="celular" type="tel" inputMode="tel" autoComplete="off" placeholder="33 1234 5678" maxLength={20} required autoFocus={enfocar} />
         <small>El que tiene en su cuenta de Nura. Le llega tu invitación y la acepta desde su cuenta.</small>
       </label>
       {estado.enviada && (
@@ -46,7 +46,7 @@ export function FormularioInvitar({ invitacion, salon, estilista }: { invitacion
           </div>
         </div>
       )}
-      <BotonEnviar cargando="Buscando su cuenta…">Mandar invitación</BotonEnviar>
+      <BotonEnviar cargando="Buscando su cuenta…">Enviar invitación</BotonEnviar>
     </form>
   );
 }

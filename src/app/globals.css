@@ -1329,3 +1329,5 @@ a.semana-celda:hover, a.semana-celda:focus-visible { background: color-mix(in sr
 .comparar-fotos .avatar { font-size: 30px; }
 .comparar-fotos figcaption { font-size: 13px; color: var(--tinta-600); font-weight: 600; }
 a.enlace-tarjeta { text-decoration: none; color: inherit; flex-wrap: nowrap; }
+/* Agregar barbero: solo dos botones para elegir. */
+.agregar-botones { display: flex; flex-direction: column; gap: 10px; }
