@@ -198,12 +198,12 @@ export async function responderSolicitud(form: FormData) {
 }
 
 // ---------- Invitar por celular a un barbero que ya tiene cuenta ---------
-export type EstadoInvitar = { enviada?: string; error?: string; sinCuenta?: boolean };
+export type EstadoInvitar = { enviada?: string; error?: string; sinCuenta?: string };
 
 const ERRORES_INVITAR: Record<string, string> = {
   celular_invalido: "Escribe los 10 dígitos de su celular.",
   celular_no_encontrado: "Ese celular no tiene cuenta en Nura. Mándale el enlace para que se registre.",
-  celular_repetido: "Hay más de una cuenta con ese celular. Mándale el enlace para que mande la solicitud desde su cuenta.",
+  celular_repetido: "Hay más de una cuenta con ese celular. Pídele que te mande su solicitud desde Nura, en Únete a tu barbería, con el código CODIGO.",
   eres_tu: "Ese es tu celular.",
   ya_es_parte: "Ya es parte de tu equipo.",
   en_otra_barberia: "Ya está en el equipo de otra barbería en Nura. Tiene que salir de esa primero, desde su Mi perfil.",
@@ -221,7 +221,9 @@ export async function invitarPorCelular(_: EstadoInvitar, form: FormData): Promi
   if (error) {
     const clave = Object.keys(ERRORES_INVITAR).find((k) => error.message.includes(k));
     if (!clave) return { error: "No pudimos mandar la invitación. Revisa que la actualización 0015 esté corrida e intenta de nuevo." };
-    return { error: ERRORES_INVITAR[clave], sinCuenta: clave === "celular_no_encontrado" || clave === "celular_repetido" };
+    // La opción del enlace solo cuando ninguna cuenta tiene ese celular.
+    if (clave === "celular_no_encontrado") return { error: ERRORES_INVITAR[clave], sinCuenta: `${celular.slice(0, 2)}\u00a0${celular.slice(2, 6)}\u00a0${celular.slice(6)}` };
+    return { error: ERRORES_INVITAR[clave].replace("CODIGO", salon.slug) };
   }
   revalidatePath("/equipo");
   return { enviada: String(data ?? "") || "tu barbero" };

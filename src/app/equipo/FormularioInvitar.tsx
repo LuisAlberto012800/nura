@@ -9,9 +9,9 @@ import { invitarPorCelular, type EstadoInvitar } from "./acciones";
 // una invitación, como una solicitud de amistad. Si ese celular no tiene
 // cuenta, se ofrece el enlace para que se registre.
 // `estilista`: para ligar la cuenta a un perfil que ya existe (sin cuenta).
-// `conEnlace`: si ese celular no tiene cuenta, mostrar aquí mismo el enlace
-// (en la ventana de Agregar barbero ya está abajo).
-export function FormularioInvitar({ invitacion, salon, estilista, conEnlace = true }: { invitacion: string; salon: string; estilista?: string; conEnlace?: boolean }) {
+// La opción "Todavía no tiene cuenta" (el enlace) solo aparece cuando ninguna
+// cuenta de Nura tiene ese celular.
+export function FormularioInvitar({ invitacion, salon, estilista }: { invitacion: string; salon: string; estilista?: string }) {
   const [estado, enviar] = useActionState<EstadoInvitar, FormData>(invitarPorCelular, {});
   const mensaje = `Únete al equipo de ${salon} en Nura para ver tu agenda: ${invitacion}`;
   return (
@@ -27,17 +27,23 @@ export function FormularioInvitar({ invitacion, salon, estilista, conEnlace = tr
           Listo, le llegó tu invitación a {estado.enviada}. En cuanto la acepte aparece en tu equipo.
         </p>
       )}
-      {estado.error && (
-        <p className={`aviso ${estado.sinCuenta ? "aviso-neutro" : "aviso-error"}`} role="alert" style={{ margin: 0 }}>
+      {estado.error && !estado.sinCuenta && (
+        <p className="aviso aviso-error" role="alert" style={{ margin: 0 }}>
           {estado.error}
         </p>
       )}
-      {estado.sinCuenta && conEnlace && (
-        <div className="fila" style={{ gap: 8 }}>
-          <BotonCopiar texto={invitacion} etiqueta="Copiar enlace" />
-          <a className="btn btn-sec" href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>
+      {estado.sinCuenta && (
+        <div className="sin-cuenta" role="status">
+          <strong>Todavía no tiene cuenta</strong>
+          <span>
+            Ninguna cuenta de Nura tiene el {estado.sinCuenta}. Mándale el enlace: se registra con ese celular y te llega su solicitud.
+          </span>
+          <div className="fila" style={{ gap: 8 }}>
+            <BotonCopiar texto={invitacion} etiqueta="Copiar enlace" />
+            <a className="btn btn-sec" href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+          </div>
         </div>
       )}
       <BotonEnviar cargando="Buscando su cuenta…">Mandar invitación</BotonEnviar>

@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { BotonCopiar } from "@/components/BotonCopiar";
 import { Icono } from "@/components/Iconos";
 import { Ventana } from "@/components/Ventana";
 import { FormularioNuevo } from "./FormularioNuevo";
 import { FormularioInvitar } from "./FormularioInvitar";
 
-// Un solo botón para sumar gente: con su propia cuenta (enlace) o sin cuenta.
+// Un solo botón para sumar gente: por su celular (si ya tiene cuenta le llega
+// la invitación; si no, ahí mismo sale el enlace) o sin cuenta.
 export function AgregarBarbero({ invitacion, salon }: { invitacion: string; salon: string }) {
   const [abierto, setAbierto] = useState(false);
-  const mensaje = `Únete al equipo de ${salon} en Nura para ver tu agenda: ${invitacion}`;
   return (
     <>
       <button type="button" className="btn" onClick={() => setAbierto(true)}>
@@ -28,19 +27,9 @@ export function AgregarBarbero({ invitacion, salon }: { invitacion: string; salo
           }
         >
           <div className="agregar-opcion">
-            <strong>Ya tiene cuenta en Nura</strong>
+            <strong>Con su celular</strong>
             <span className="meta">Escribe su celular y le llega tu invitación. Al aceptarla ve su agenda y sube sus trabajos.</span>
-            <FormularioInvitar invitacion={invitacion} salon={salon} conEnlace={false} />
-          </div>
-          <div className="agregar-opcion">
-            <strong>Que cree su cuenta</strong>
-            <span className="meta">Si todavía no tiene cuenta, mándale el enlace: se registra y te llega su solicitud.</span>
-            <div className="fila" style={{ gap: 8 }}>
-              <BotonCopiar texto={invitacion} etiqueta="Copiar enlace" />
-              <a className="btn btn-sec" href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
-                WhatsApp
-              </a>
-            </div>
+            <FormularioInvitar invitacion={invitacion} salon={salon} />
           </div>
           <div className="agregar-opcion">
             <strong>Lo manejas tú, sin cuenta</strong>
