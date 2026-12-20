@@ -153,7 +153,7 @@ export async function cambiarActivo(form: FormData) {
 // barberos dados de baja y sin citas pendientes.
 export async function eliminarEstilista(_: EstadoEquipo, form: FormData): Promise<EstadoEquipo> {
   const id = String(form.get("id") ?? "");
-  const { supabase, salon } = await contexto();
+  const { supabase, salon, user } = await contexto();
   if (salon.rol !== "dueno") return { error: "Solo el encargado puede eliminar barberos." };
 
   const { data: estilista } = await supabase
@@ -163,7 +163,9 @@ export async function eliminarEstilista(_: EstadoEquipo, form: FormData): Promis
     .eq("salon_id", salon.id)
     .maybeSingle();
   if (!estilista) return { error: "Este barbero ya no está en tu equipo." };
-  if (estilista.activo) return { error: "Primero márcalo como que ya no trabaja aquí." };
+  if (estilista.usuario_id && estilista.usuario_id === user.id) {
+    return { error: "Este es tu propio perfil. No puedes eliminarte del equipo de tu barbería." };
+  }
 
   const { count } = await supabase
     .from("citas")

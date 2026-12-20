@@ -12,6 +12,8 @@ import { aInstante, hoyLocal, sumarDias } from "@/lib/tiempo";
 import { AgregarBarbero } from "./AgregarBarbero";
 import { BotonEliminar, MasBarbero } from "./MasBarbero";
 import { BotonEnviar } from "@/components/BotonEnviar";
+import { FilaAcciones } from "@/components/FilaAcciones";
+import { eliminarEstilista } from "./acciones";
 
 export const metadata = { title: "Equipo y horarios · Nura" };
 export const dynamic = "force-dynamic";
@@ -156,14 +158,36 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
 
         <section aria-labelledby="activos" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <h2 id="activos" className="etiqueta">Activos</h2>
-          {activos.length === 0 && <p className="meta" style={{ margin: 0 }}>Todavía no hay nadie. Toca Agregar barbero.</p>}
+          {activos.length === 0 ? (
+            <p className="meta" style={{ margin: 0 }}>Todavía no hay nadie. Toca Agregar barbero.</p>
+          ) : (
+            <p className="meta" style={{ margin: 0 }}>Desliza a alguien a la derecha o déjalo apretado para modificarlo o eliminarlo.</p>
+          )}
           <ul className="lista-equipo">
             {activos.map((e) => {
               const hoyTurnos = turnosDelDia(e.horarios, hoy);
               const citas = pendientes.get(e.id) ?? { total: 0, semana: 0 };
               const esYo = e.usuario_id === user.id;
               return (
-                <li key={e.id} className="barbero">
+                <li key={e.id} className="barbero-con-atajos">
+                  <FilaAcciones
+                    nombre={e.nombre}
+                    editar={`/equipo/${e.id}`}
+                    className="fila-barbero"
+                    eliminar={
+                      esYo || salon.rol !== "dueno"
+                        ? undefined
+                        : {
+                            titulo: `¿Eliminar a ${e.nombre.split(" ")[0]} por completo?`,
+                            texto: `Se borran su perfil, su horario y su historial de citas, también de tus reportes. Sus trabajos se quedan en tu portafolio, sin su nombre. Si solo dejó de trabajar aquí, mejor entra a su perfil y elige “Ya no trabaja aquí”: así puedes regresarlo después.`,
+                            boton: "Sí, eliminar por completo",
+                            cargando: `Eliminando a ${e.nombre.split(" ")[0]} de tu equipo…`,
+                            accion: eliminarEstilista,
+                            campos: { id: e.id },
+                          }
+                    }
+                  >
+                  <div className="barbero">
                   <div className="barbero-cabeza">
                     {e.foto_url ? (
                       <span className="avatar-foto">
@@ -195,6 +219,8 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
                     </Link>
                     <MasBarbero id={e.id} nombre={e.nombre} conCuenta={!!e.usuario_id} esYo={esYo} citas={citas.total} invitacion={invitacion} salon={salon.nombre} />
                   </div>
+                  </div>
+                  </FilaAcciones>
                 </li>
               );
             })}
@@ -209,7 +235,24 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
             </summary>
             <ul className="lista-servicios">
               {inactivos.map((e) => (
-                <li key={e.id} className="oculto">
+                <li key={e.id} className="oculto con-atajos">
+                  <FilaAcciones
+                    nombre={e.nombre}
+                    editar={`/equipo/${e.id}`}
+                    eliminar={
+                      salon.rol !== "dueno"
+                        ? undefined
+                        : {
+                            titulo: `¿Eliminar a ${e.nombre.split(" ")[0]} por completo?`,
+                            texto: "Se borran su perfil, su horario y su historial de citas, también de tus reportes. Sus trabajos se quedan en tu portafolio, sin su nombre.",
+                            boton: "Sí, eliminar por completo",
+                            cargando: `Eliminando a ${e.nombre.split(" ")[0]} de tu equipo…`,
+                            accion: eliminarEstilista,
+                            campos: { id: e.id },
+                          }
+                    }
+                  >
+                  <div className="fila-servicio">
                   <span className="avatar avatar-sm">{e.nombre.charAt(0).toUpperCase()}</span>
                   <span className="servicio-info">
                     <strong>{e.nombre}</strong>
@@ -225,6 +268,8 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<R
                     </form>
                     <BotonEliminar id={e.id} nombre={e.nombre} className="btn btn-sec boton-eliminar" />
                   </div>
+                  </div>
+                  </FilaAcciones>
                 </li>
               ))}
             </ul>

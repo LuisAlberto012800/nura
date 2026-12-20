@@ -6,7 +6,8 @@ import { SinConfigurar } from "@/components/SinConfigurar";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { contextoEncargado } from "@/lib/sesion";
 import { duracionTexto, pesos } from "@/lib/formato";
-import { cambiarVisible } from "./acciones";
+import { cambiarVisible, eliminarServicio } from "./acciones";
+import { FilaAcciones } from "@/components/FilaAcciones";
 import { FormularioServicio } from "./FormularioServicio";
 
 export const metadata = { title: "Servicios y precios · Nura" };
@@ -38,16 +39,26 @@ export default async function Servicios() {
           <p className="subtitulo">Lo que ven tus clientas en tu página, con su precio y duración.</p>
         </div>
 
-        <p className="aviso aviso-accion" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-          <Icono nombre="candado" tamano={18} />
-          <span>En Nura no existe “desde $X”. El precio que pongas es el que ve la clienta.</span>
-        </p>
-
         {servicios.length > 0 ? (
+          <>
+          <p className="meta" style={{ margin: 0 }}>Desliza un servicio a la derecha o déjalo apretado para modificarlo o eliminarlo.</p>
           <ul className="lista-servicios">
             {servicios.map((s) => (
-              <li key={s.id} className={s.activo ? undefined : "oculto"}>
-                <Link href={`/servicios/${s.id}`} className="servicio-info">
+              <li key={s.id} className={`con-atajos${s.activo ? "" : " oculto"}`}>
+                <FilaAcciones
+                  nombre={s.nombre}
+                  editar={`/servicios/${s.id}`}
+                  eliminar={{
+                    titulo: `¿Eliminar ${s.nombre}?`,
+                    texto: "Deja de salir en tu página y ya no se puede reservar. Las citas y trabajos que ya lo usan se quedan, sin el nombre del servicio. Si solo quieres esconderlo un tiempo, usa el interruptor.",
+                    boton: "Sí, eliminar servicio",
+                    cargando: `Eliminando ${s.nombre}…`,
+                    accion: eliminarServicio,
+                    campos: { id: s.id },
+                  }}
+                >
+                <div className="fila-servicio">
+                <Link href={`/servicios/${s.id}`} className="servicio-info" draggable={false}>
                   <strong>{s.nombre}</strong>
                   <span className="meta">
                     {duracionTexto(s.duracion_min)}
@@ -66,9 +77,12 @@ export default async function Servicios() {
                     aria-label={`${s.activo ? "Ocultar" : "Mostrar"} ${s.nombre} en tu página`}
                   />
                 </form>
+                </div>
+                </FilaAcciones>
               </li>
             ))}
           </ul>
+          </>
         ) : (
           <p className="aviso aviso-neutro">Todavía no tienes servicios. Agrega el primero abajo: con uno basta para empezar.</p>
         )}

@@ -1415,3 +1415,33 @@ a.enlace-tarjeta { text-decoration: none; color: inherit; flex-wrap: nowrap; }
 .equipo-agregar:hover, .equipo-agregar:focus-visible { background: color-mix(in srgb, var(--azul-500) 8%, transparent); color: var(--tinta-600); }
 /* Cuadro de la semana con citas: lo que sobra abre Nueva cita ese día. */
 .equipo-agregar.con-citas { min-height: 24px; font-size: 11px; font-weight: 700; border: 1px dashed var(--borde-200); }
+
+/* Fila con atajos (servicios, barberos): se desliza de izquierda a derecha
+   y descubre el lápiz (modificar) y la cruz (eliminar). */
+.fila-acciones { position: relative; overflow: hidden; border-radius: 14px; }
+.fila-acciones-botones {
+  position: absolute; inset: 0 auto 0 0; display: flex; align-items: stretch;
+}
+.fila-accion {
+  flex: 1; display: grid; place-items: center; border: 0; cursor: pointer; text-decoration: none; color: #fff;
+}
+.fila-accion.editar { background: var(--tinta-600); }
+.fila-accion.eliminar { background: var(--peligro-500); }
+.fila-acciones-frente {
+  position: relative; z-index: 1; background: var(--superficie-000);
+  touch-action: pan-y; transition: transform .22s ease; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.fila-acciones.abierta .fila-acciones-frente { box-shadow: -6px 0 14px -8px rgba(29, 21, 17, 0.35); }
+@media (prefers-reduced-motion: reduce) { .fila-acciones-frente { transition: none; } }
+.opciones-ventana .opcion-ventana { gap: 12px; }
+.opciones-ventana .opcion-ventana + .opcion-ventana { border-top: 1px solid var(--borde-100); }
+.lista-servicios li.con-atajos { display: block; padding: 0; }
+.lista-servicios li.con-atajos .fila-acciones { border-radius: 0; margin: 0 -16px; }
+.fila-servicio { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.lista-servicios li.oculto .fila-servicio .servicio-info strong, .lista-servicios li.oculto .fila-servicio .precio { color: var(--tinta-400); }
+.inactivos .lista-servicios li.con-atajos .fila-acciones { margin: 0; }
+.inactivos .fila-servicio { flex-wrap: wrap; padding: 12px 0; }
+.fila-acciones.fila-barbero { border-radius: 18px; }
+.fila-barbero .barbero { border-radius: 18px; }
+.lista-servicios:has(> li.con-atajos) { overflow: hidden; }
+.inactivos .lista-servicios:has(> li.con-atajos) { overflow: visible; }

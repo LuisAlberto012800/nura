@@ -60,3 +60,26 @@ export async function borrarServicio(form: FormData) {
   revalidatePath("/", "layout");
   redirect("/servicios");
 }
+
+// Eliminar desde la lista (deslizar o dejar apretado). No se borra si tiene
+// citas pendientes: primero se atienden o se mueven; mientras, se puede ocultar.
+export async function eliminarServicio(_: { error?: string; ok?: boolean }, form: FormData): Promise<{ error?: string; ok?: boolean }> {
+  const id = String(form.get("id") ?? "");
+  const { supabase, salon } = await contexto();
+  const { count } = await supabase
+    .from("citas")
+    .select("id", { count: "exact", head: true })
+    .eq("salon_id", salon.id)
+    .eq("servicio_id", id)
+    .in("estado", ["por_confirmar", "confirmada"])
+    .gte("inicio", new Date().toISOString());
+  if (count) {
+    return {
+      error: `Tiene ${count} ${count === 1 ? "cita pendiente" : "citas pendientes"} con este servicio. Ocúltalo con el interruptor para que nadie más lo reserve y elimínalo cuando pasen.`,
+    };
+  }
+  const { error } = await supabase.from("servicios").delete().eq("id", id).eq("salon_id", salon.id);
+  if (error) return { error: "No pudimos eliminarlo. Intenta de nuevo en un momento." };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
