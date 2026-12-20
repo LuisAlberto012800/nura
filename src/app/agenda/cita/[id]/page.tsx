@@ -71,6 +71,9 @@ export default async function DetalleCita({ params }: { params: Promise<{ id: st
   // Cupón aparte: si la migración 0007 aún no corre, la cita se ve igual.
   const { data: conCupon } = await supabase.from("citas").select("descuento, cupon:cupones(codigo)").eq("id", id).maybeSingle();
   const descuento = (conCupon as { descuento?: number; cupon?: { codigo: string } | null } | null) ?? null;
+  // Quién la canceló (migración 0016); si aún no corre, no se muestra.
+  const { data: dCancelada } = cita.estado === "cancelada" ? await supabase.from("citas").select("cancelada_por").eq("id", id).maybeSingle() : { data: null };
+  const laCanceloElCliente = (dCancelada as { cancelada_por?: string | null } | null)?.cancelada_por === "cliente";
 
   const dia = diaLocal(cita.inicio);
   const minutos = aMinutos(horaLocal(cita.fin)) - aMinutos(horaLocal(cita.inicio));
@@ -88,7 +91,7 @@ export default async function DetalleCita({ params }: { params: Promise<{ id: st
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <span className={`aviso ${estado.clase}`} style={{ alignSelf: "flex-start", padding: "5px 10px", fontSize: 13, fontWeight: 700 }}>
-            {estado.texto}
+            {laCanceloElCliente ? "La canceló el cliente" : estado.texto}
           </span>
           <h1 className="titulo">
             {horaLocal(cita.inicio)} · {cita.servicio?.nombre ?? "Cita"}

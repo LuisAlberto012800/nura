@@ -8,6 +8,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { sesionActual } from "@/lib/sesion";
 import { enlaceWhatsApp, pesos } from "@/lib/formato";
 import { diaLocal, fechaLarga, horaLocal } from "@/lib/tiempo";
+import { BotonCancelarCita } from "./BotonCancelarCita";
 
 export const metadata = { title: "Mis reservaciones · Nura" };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ type MiCita = {
   colonia: string;
   direccion: string | null;
   whatsapp: string | null;
+  cancelada_por?: string | null;
 };
 
 const ESTADO: Record<MiCita["estado"], string> = {
@@ -65,7 +67,7 @@ export default async function Reservas() {
               {c.salon} · {c.colonia}
             </span>
           </div>
-          <span className={`estado-cita ${c.estado}`}>{ESTADO[c.estado]}</span>
+          <span className={`estado-cita ${c.estado}`}>{c.estado === "cancelada" && c.cancelada_por === "cliente" ? "La cancelaste" : ESTADO[c.estado]}</span>
         </div>
         {c.precio != null && (
           <span className="mi-cita-precio">
@@ -74,6 +76,7 @@ export default async function Reservas() {
           </span>
         )}
         {proxima ? (
+          <>
           <div className="fila botones-par">
             <a className="btn btn-sec" href={mapa} target="_blank" rel="noreferrer">
               Cómo llegar
@@ -84,6 +87,8 @@ export default async function Reservas() {
               </a>
             )}
           </div>
+          {Date.parse(c.inicio) > Date.now() && <BotonCancelarCita id={c.id} servicio={c.servicio ?? "Cita"} cuando={cuando} salon={c.salon} />}
+          </>
         ) : (
           <Link className="enlace-suave" style={{ alignSelf: "flex-start" }} href={`/b/${c.slug}/reservar`}>
             Volver a reservar

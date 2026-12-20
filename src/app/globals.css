@@ -1360,5 +1360,8 @@ a.enlace-tarjeta { text-decoration: none; color: inherit; flex-wrap: nowrap; }
 .tarjeta-trabajo .enlace-trabajo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .tarjeta-trabajo .enlace-trabajo:focus-visible { outline: none; }
 .tarjeta-trabajo .enlace-trabajo:focus-visible::after { outline: 2px solid var(--accion-500); outline-offset: 2px; }
-.autor-enlace { position: relative; z-index: 1; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 2px; }
-.autor-enlace:hover { color: var(--accion-500); text-decoration-color: currentColor; }
+.autor-enlace { position: relative; z-index: 1; color: inherit; text-decoration: none; }
+.autor-enlace:hover { color: var(--accion-500); }
+
+/* Mis reservaciones: cancelar, en rojo y discreto. */
+.btn.boton-cancelar-cita { color: var(--peligro-500); }
