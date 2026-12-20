@@ -98,6 +98,11 @@ export default async function EditarEstilista({ params, searchParams }: { params
             </form>
           </section>
         )}
+        {sp.creado && (
+          <p className="aviso aviso-exito" role="status" style={{ margin: 0 }}>
+            Listo, agregaste a {primero}. Revisa su horario y toca Guardar.
+          </p>
+        )}
         {sp.nuevo && (
           <p className="aviso aviso-exito" role="status" style={{ margin: 0 }}>
             Ya es parte de tu equipo. Revisa su horario y toca Guardar.
@@ -114,7 +119,9 @@ export default async function EditarEstilista({ params, searchParams }: { params
           horario={horario}
           esSugerido={esSugerido}
         />
-        {!esYo && !estilista.usuario_id && estilista.activo && (
+        {/* Mientras se crea (creado=1) no se ofrece ligar su cuenta ni darlo de
+            baja: eso aparece al editar después un perfil que ya existe. */}
+        {!esYo && !estilista.usuario_id && estilista.activo && !sp.creado && (
           <section className="tarjeta" aria-labelledby="ligar-cuenta">
             <h2 id="ligar-cuenta" className="etiqueta">¿{primero} ya tiene cuenta en Nura?</h2>
             <p className="meta" style={{ margin: 0 }}>
@@ -124,7 +131,7 @@ export default async function EditarEstilista({ params, searchParams }: { params
           </section>
         )}
 
-        {!esYo && estilista.activo && (
+        {!esYo && estilista.activo && !sp.creado && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <BotonBaja id={estilista.id} nombre={estilista.nombre} conCuenta={!!estilista.usuario_id} citas={pendientes ?? 0} />
             <p className="meta">Deja de aparecer en la agenda y en tu página. Se conservan sus citas y trabajos.</p>

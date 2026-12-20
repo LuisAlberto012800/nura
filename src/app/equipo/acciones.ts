@@ -55,7 +55,8 @@ export async function crearEstilista(_: EstadoEquipo, form: FormData): Promise<E
   if (errorDb || !data) return { error: "No pudimos agregar al estilista. Intenta de nuevo." };
 
   refrescar();
-  redirect(`/equipo/${data.id}`);
+  // creado=1: recién creado, su ficha no ofrece todavía ligar una cuenta.
+  redirect(`/equipo/${data.id}?creado=1`);
 }
 
 // Guarda los datos del estilista y su horario de la semana.
