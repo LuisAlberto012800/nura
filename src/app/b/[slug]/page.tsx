@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Icono } from "@/components/Iconos";
+import { CarruselEquipo } from "@/components/CarruselEquipo";
 import { Regresar } from "@/components/Regresar";
 import { Verificado } from "@/components/Encabezado";
 import { BotonSeguir } from "@/components/BotonSeguir";
@@ -274,34 +275,7 @@ export default async function PaginaSalon({ params, searchParams }: { params: Pr
             <div className="seccion-titulo" style={{ marginBottom: 4 }}>
               <h2 id="equipo">Quién te atiende</h2>
             </div>
-            <ul className="filas">
-              {equipo.map((e) => (
-                <li key={e.id}>
-                  <Link href={`/b/${slug}/e/${e.id}`} className="fila-precio" style={{ justifyContent: "flex-start" }}>
-                    {e.foto_url ? (
-                      <span className="avatar-foto" style={{ width: 48, height: 48 }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={e.foto_url} alt={e.nombre} />
-                      </span>
-                    ) : (
-                      <span className="avatar avatar-sm" style={{ width: 48, height: 48 }}>{e.nombre.charAt(0).toUpperCase()}</span>
-                    )}
-                    <p style={{ flex: 1, minWidth: 0 }}>
-                      {e.nombre}
-                      <small>
-                        {[
-                          social.disponible ? `${social.total(e.id)} ${social.total(e.id) === 1 ? "seguidor" : "seguidores"}` : null,
-                          e.especialidades.join(", ") || null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </small>
-                    </p>
-                    <Icono nombre="siguiente" tamano={16} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <CarruselEquipo barberos={equipo.map((e) => ({ id: e.id, nombre: e.nombre, foto: e.foto_url, href: `/b/${slug}/e/${e.id}` }))} />
           </section>
         )}
 
