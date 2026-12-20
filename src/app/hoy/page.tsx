@@ -10,6 +10,7 @@ import { pesos } from "@/lib/formato";
 import { insightsActivo } from "@/lib/insights";
 import { aInstante, diaLocal, diaSemana, etiquetaDia, fechaLarga, horaLocal, hoyLocal, sumarDias } from "@/lib/tiempo";
 import { cambiarEstado } from "../agenda/acciones";
+import { ActualizarEnVivo } from "@/components/ActualizarEnVivo";
 
 type Cita = {
   id: string;
@@ -143,6 +144,7 @@ export default async function Hoy() {
 
   return (
     <main className="pantalla">
+      <ActualizarEnVivo salonId={salon.id} />
       <div className="contenido">
         <div className="fila-separada">
           <div>

@@ -9,6 +9,7 @@ import { sesionActual } from "@/lib/sesion";
 import { enlaceWhatsApp, pesos } from "@/lib/formato";
 import { diaLocal, fechaLarga, horaLocal } from "@/lib/tiempo";
 import { BotonCancelarCita } from "./BotonCancelarCita";
+import { ActualizarEnVivo } from "@/components/ActualizarEnVivo";
 
 export const metadata = { title: "Mis reservaciones · Nura" };
 export const dynamic = "force-dynamic";
@@ -100,6 +101,7 @@ export default async function Reservas() {
 
   return (
     <main className="pantalla">
+      <ActualizarEnVivo />
       <div className="contenido">
         <Encabezado titulo="Mis reservaciones" volver="/tu" />
         {citas.length === 0 ? (

@@ -21,6 +21,7 @@ import { duracionTexto } from "@/lib/formato";
 import { BloqueCita } from "./BloqueCita";
 import { VistaSemana } from "./VistaSemana";
 import { VistaMes } from "./VistaMes";
+import { ActualizarEnVivo } from "@/components/ActualizarEnVivo";
 
 export const metadata = { title: "Agenda · Nura" };
 export const dynamic = "force-dynamic";
@@ -266,6 +267,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
 
   return (
     <main className="pantalla ancha">
+      <ActualizarEnVivo salonId={salon.id} />
       <div className="contenido">
         {esBarbero && (
           <>

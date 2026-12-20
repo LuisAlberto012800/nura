@@ -44,6 +44,7 @@ Cuando la app crece, llega un archivo nuevo en `supabase/migrations/` con el nú
 | `0014_correo_registrado.sql` | "Olvidé mi contraseña" revisa si el correo tiene cuenta y, si no, ofrece crearla |
 | `0015_invitar_por_celular_y_fotos.sql` | Invitar barberos con cuenta por su celular; foto personal; la foto que pone el encargado la acepta el barbero |
 | `0016_cancelar_mi_cita.sql` | El cliente cancela su reservación desde Mis reservaciones; la barbería ve que la canceló el cliente |
+| `0017_citas_en_vivo.sql` | Hoy y Agenda se actualizan solas al momento en que entra, cambia o se cancela una cita |
 
 Si la app muestra listas vacías o la página pública sin trabajos después de una actualización, lo más probable es que falte correr el archivo nuevo.
 
