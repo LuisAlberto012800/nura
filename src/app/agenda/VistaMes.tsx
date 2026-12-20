@@ -14,6 +14,7 @@ export function VistaMes({
   diasQueTrabaja,
   citas,
   enlaceDia,
+  quien,
 }: {
   dias: string[];
   mes: string; // "2026-12"
@@ -21,6 +22,8 @@ export function VistaMes({
   diasQueTrabaja: number[];
   citas: CitaVista[];
   enlaceDia: (dia: string) => string;
+  // Con todo el equipo: con quién es cada cita (nombre corto).
+  quien?: (c: CitaVista) => string | null;
 }) {
   const porDia = new Map<string, CitaVista[]>();
   for (const c of citas) {
@@ -57,7 +60,7 @@ export function VistaMes({
               <ul className="mes-citas">
                 {lista.slice(0, 3).map((c) => (
                   <li key={c.id} className={c.estado}>
-                    <b>{horaLocal(c.inicio)}</b> {c.servicio?.nombre ?? "Cita"}
+                    <b>{horaLocal(c.inicio)}</b> {quien ? quien(c) ?? c.servicio?.nombre ?? "Cita" : c.servicio?.nombre ?? "Cita"}
                   </li>
                 ))}
                 {total > 3 && <li className="mas">{total - 3} más</li>}

@@ -40,7 +40,7 @@ export default async function Listo({ params, searchParams }: { params: Promise<
   return (
     <main className="pantalla">
       <div className="contenido" style={{ gap: 18 }}>
-        <div className="confirmada">
+        <div className="reserva-lista">
           <span className="circulo-listo" aria-hidden="true">
             <Espejo tamano={44} />
           </span>

@@ -20,6 +20,8 @@ import { cambiarEstado, quitarBloqueo } from "./acciones";
 import { duracionTexto } from "@/lib/formato";
 import { BloqueCita } from "./BloqueCita";
 import { VistaSemana } from "./VistaSemana";
+import { EquipoDia, EquipoSemana, type BarberoVista, type CitaEquipo, type BloqueoEquipo } from "./VistaEquipo";
+import { nombresCortos } from "@/lib/formato";
 import { VistaMes } from "./VistaMes";
 import { ActualizarEnVivo } from "@/components/ActualizarEnVivo";
 
@@ -55,7 +57,7 @@ function textoSemana(lunes: string): string {
   return `Del ${a} de ${nombreMes(lunes)} al ${z} de ${nombreMes(domingo)}`;
 }
 
-type Estilista = { id: string; nombre: string; usuario_id: string | null; horarios: { dia: number; inicio: string; fin: string }[] };
+type Estilista = { id: string; nombre: string; usuario_id: string | null; foto_url?: string | null; horarios: { dia: number; inicio: string; fin: string }[] };
 type Cita = {
   id: string;
   inicio: string;
@@ -84,7 +86,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
 
   const { data: datosEquipo } = await supabase
     .from("estilistas")
-    .select("id, nombre, usuario_id, horarios(dia, inicio, fin)")
+    .select("id, nombre, usuario_id, foto_url, horarios(dia, inicio, fin)")
     .eq("salon_id", salon.id)
     .eq("activo", true)
     .order("creado_en");
@@ -121,6 +123,12 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   }
 
   const estilista = esBarbero ? mio! : (equipo.find((e) => e.id === sp.e) ?? mio ?? equipo[0]);
+  // Encargado: "Todos" junta la agenda de todo el equipo. Es lo que abre si
+  // no eligió a alguien en particular.
+  const verTodos = !esBarbero && equipo.length > 1 && (sp.e === "todos" || !equipo.some((e) => e.id === sp.e));
+  const cortos = nombresCortos(equipo);
+  const barberos: BarberoVista[] = equipo.map((e) => ({ id: e.id, nombre: e.nombre, corto: cortos.get(e.id) ?? e.nombre, foto_url: e.foto_url ?? null, horarios: e.horarios }));
+  const claveE = verTodos ? "todos" : estilista.id;
   // Días que abarca la vista: uno, la semana de lunes a domingo o el mes
   // completo (con los días de otros meses que llenan la primera y última fila).
   const primeroMes = `${dia.slice(0, 7)}-01`;
@@ -139,23 +147,27 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   const hasta = aInstante(sumarDias(diasVista[diasVista.length - 1], 1), "00:00");
 
   const [{ data: datosCitas }, { data: datosBloqueos }] = await Promise.all([
-    supabase
-      .from("citas")
-      .select("id, inicio, fin, estado, cliente:clientes(nombre), servicio:servicios(nombre)")
-      .eq("salon_id", salon.id)
-      .eq("estilista_id", estilista.id)
-      .neq("estado", "cancelada")
-      .gte("inicio", desde)
-      .lt("inicio", hasta)
-      .order("inicio"),
-    supabase
-      .from("bloqueos")
-      .select("id, inicio, fin, motivo")
-      .eq("salon_id", salon.id)
-      .eq("estilista_id", estilista.id)
-      .lt("inicio", hasta)
-      .gt("fin", desde)
-      .order("inicio"),
+    (() => {
+      const q = supabase
+        .from("citas")
+        .select("id, inicio, fin, estado, estilista_id, cliente:clientes(nombre), servicio:servicios(nombre)")
+        .eq("salon_id", salon.id)
+        .neq("estado", "cancelada")
+        .gte("inicio", desde)
+        .lt("inicio", hasta)
+        .order("inicio");
+      return verTodos ? q : q.eq("estilista_id", estilista.id);
+    })(),
+    (() => {
+      const q = supabase
+        .from("bloqueos")
+        .select("id, inicio, fin, motivo, estilista_id")
+        .eq("salon_id", salon.id)
+        .lt("inicio", hasta)
+        .gt("fin", desde)
+        .order("inicio");
+      return verTodos ? q : q.eq("estilista_id", estilista.id);
+    })(),
   ]);
   const citas = (datosCitas ?? []) as unknown as Cita[];
   const bloqueos = (datosBloqueos ?? []) as Bloqueo[];
@@ -178,14 +190,14 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
 
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i));
   // Puntito bajo los días que ya tienen citas.
-  const { data: dSemana } = await supabase
+  const consultaSemana = supabase
     .from("citas")
     .select("inicio")
     .eq("salon_id", salon.id)
-    .eq("estilista_id", estilista.id)
     .in("estado", ["por_confirmar", "confirmada"])
     .gte("inicio", aInstante(hoy, "00:00"))
     .lt("inicio", aInstante(sumarDias(hoy, 7), "00:00"));
+  const { data: dSemana } = await (verTodos ? consultaSemana : consultaSemana.eq("estilista_id", estilista.id));
   const conCitas = new Set(((dSemana ?? []) as { inicio: string }[]).map((c) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date(c.inicio))));
 
   // Cuánto tiempo libre le queda ese día dentro de su horario.
@@ -200,7 +212,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
   // Los días pasados se pueden consultar, pero no agendar.
   const pasado = dia < hoy;
   const diaParaAgendar = pasado ? hoy : dia;
-  const consulta = (d: string, v: Vista = vista) => `/agenda?vista=${v}&dia=${d}&e=${estilista.id}`;
+  const consulta = (d: string, v: Vista = vista) => `/agenda?vista=${v}&dia=${d}&e=${claveE}`;
   const paso = (n: number) => (vista === "dia" ? sumarDias(dia, n) : vista === "semana" ? sumarDias(dia, 7 * n) : mesMas(dia, n));
   const nombrePaso = vista === "dia" ? "Día" : vista === "semana" ? "Semana" : "Mes";
   const titulo =
@@ -354,7 +366,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
               <Link
                 key={d}
                 href={consulta(d)}
-                className={`dia-chip${d === dia ? " activo" : ""}${estilista.horarios.some((h) => h.dia === diaSemana(d)) ? "" : " descansa"}`}
+                className={`dia-chip${d === dia ? " activo" : ""}${(verTodos ? equipo.some((e) => e.horarios.some((h) => h.dia === diaSemana(d))) : estilista.horarios.some((h) => h.dia === diaSemana(d))) ? "" : " descansa"}`}
                 aria-current={d === dia ? "date" : undefined}
               >
                 <span>{d === hoy ? "Hoy" : corto}</span>
@@ -368,19 +380,22 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
 
         {!esBarbero && equipo.length > 1 && (
           <nav className="chips-equipo" aria-label="Elegir estilista">
+            <Link href={`/agenda?vista=${vista}&dia=${dia}&e=todos`} className={`chip${verTodos ? " activo" : ""}`} aria-current={verTodos ? "true" : undefined}>
+              Todos
+            </Link>
             {equipo.map((e) => (
-              <Link key={e.id} href={`/agenda?vista=${vista}&dia=${dia}&e=${e.id}`} className={`chip${e.id === estilista.id ? " activo" : ""}`}>
-                {e.nombre.split(" ")[0]}
+              <Link key={e.id} href={`/agenda?vista=${vista}&dia=${dia}&e=${e.id}`} className={`chip${!verTodos && e.id === estilista.id ? " activo" : ""}`}>
+                {cortos.get(e.id)}
               </Link>
             ))}
           </nav>
         )}
 
         <div className="fila acciones-agenda" style={{ gap: 10 }}>
-          <Link className="btn" href={`/agenda/nueva?dia=${diaParaAgendar}&e=${estilista.id}`}>
+          <Link className="btn" href={`/agenda/nueva?dia=${diaParaAgendar}${verTodos ? "" : `&e=${estilista.id}`}`}>
             Nueva cita
           </Link>
-          <Link className="btn btn-sec" href={`/agenda/bloquear?dia=${dia}&e=${estilista.id}`}>
+          <Link className="btn btn-sec" href={`/agenda/bloquear?dia=${dia}${verTodos ? "" : `&e=${estilista.id}`}`}>
             Bloquear horario
           </Link>
         </div>
@@ -400,7 +415,32 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
           <p className="aviso aviso-error" role="alert">No se pudo deshacer: ese horario ya lo ocupa otra cita.</p>
         )}
 
-        {vista === "semana" && (
+        {verTodos && vista === "semana" && (
+          <EquipoSemana
+            dias={diasVista}
+            hoy={hoy}
+            equipo={barberos}
+            citas={citas as unknown as CitaEquipo[]}
+            enlaceDia={(d) => consulta(d, "dia")}
+            enlaceNueva={(e, d) => `/agenda/nueva?dia=${d}&e=${e}`}
+          />
+        )}
+        {verTodos && vista === "dia" && (
+          <>
+            <p className="meta" style={{ margin: 0 }}>
+              {pasado ? "Este día ya pasó. Puedes consultarlo, pero las citas nuevas son de hoy en adelante." : "Una columna por barbero. Toca una hora libre en su columna para agendar ahí."}
+            </p>
+            <EquipoDia
+              dia={dia}
+              hoy={hoy}
+              equipo={barberos}
+              citas={citas as unknown as CitaEquipo[]}
+              bloqueos={bloqueos as unknown as BloqueoEquipo[]}
+              enlaceNueva={(e, h) => `/agenda/nueva?dia=${dia}&e=${e}&hora=${h}`}
+            />
+          </>
+        )}
+        {!verTodos && vista === "semana" && (
           <VistaSemana
             dias={diasVista}
             hoy={hoy}
@@ -416,13 +456,14 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
             dias={diasVista}
             mes={dia.slice(0, 7)}
             hoy={hoy}
-            diasQueTrabaja={estilista.horarios.map((h) => h.dia)}
+            diasQueTrabaja={verTodos ? [...new Set(equipo.flatMap((e) => e.horarios.map((h) => h.dia)))] : estilista.horarios.map((h) => h.dia)}
             citas={citas}
             enlaceDia={(d) => consulta(d, "dia")}
+            quien={verTodos ? (c) => cortos.get((c as unknown as CitaEquipo).estilista_id) ?? null : undefined}
           />
         )}
 
-        {vista === "dia" && (
+        {!verTodos && vista === "dia" && (
         <>
         <p className="meta" style={{ margin: 0 }}>
           {pasado
