@@ -4,7 +4,8 @@ import type { BloqueoVista, CitaVista } from "./VistaSemana";
 
 // Agenda de todo el equipo (solo el encargado, opción "Todos").
 // - Día: una columna por barbero, con su horario, citas y bloqueos.
-// - Semana: una fila por barbero y una columna por día.
+// - Semana: una fila por barbero y una columna por día. En los días que
+//   trabaja, el espacio libre del cuadro agenda otra cita, tenga o no citas.
 // En celular se desliza de lado si no caben todos.
 
 type Horario = { dia: number; inicio: string; fin: string };
@@ -219,9 +220,14 @@ export function EquipoSemana({
                       {suyas.length - 4} más
                     </Link>
                   )}
-                  {suyas.length === 0 && trabaja && d >= hoy && (
-                    <Link href={enlaceNueva(b.id, d)} className="equipo-agregar" aria-label={`Agendar con ${b.corto} el ${etiquetaDia(d).corto} ${etiquetaDia(d).numero}`}>
-                      +
+                  {/* Aunque ya tenga citas, el espacio que queda sirve para agendar otra. */}
+                  {trabaja && d >= hoy && (
+                    <Link
+                      href={enlaceNueva(b.id, d)}
+                      className={`equipo-agregar${suyas.length ? " con-citas" : ""}`}
+                      aria-label={`Agendar otra cita con ${b.corto} el ${etiquetaDia(d).corto} ${etiquetaDia(d).numero}`}
+                    >
+                      {suyas.length ? "+ Agendar" : "+"}
                     </Link>
                   )}
                 </div>

@@ -1413,3 +1413,5 @@ a.enlace-tarjeta { text-decoration: none; color: inherit; flex-wrap: nowrap; }
   color: var(--tinta-400); font-size: 18px; font-weight: 600;
 }
 .equipo-agregar:hover, .equipo-agregar:focus-visible { background: color-mix(in srgb, var(--azul-500) 8%, transparent); color: var(--tinta-600); }
+/* Cuadro de la semana con citas: lo que sobra abre Nueva cita ese día. */
+.equipo-agregar.con-citas { min-height: 24px; font-size: 11px; font-weight: 700; border: 1px dashed var(--borde-200); }
