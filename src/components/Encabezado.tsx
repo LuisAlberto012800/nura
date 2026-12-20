@@ -1,13 +1,10 @@
-import Link from "next/link";
-import { Icono } from "./Iconos";
+import { BotonVolver } from "./BotonVolver";
 
 // Encabezado de pantalla secundaria: botón redondo para regresar y título al centro.
 export function Encabezado({ titulo, volver, etiqueta = "Regresar" }: { titulo: string; volver: string; etiqueta?: string }) {
   return (
     <div className="encabezado">
-      <Link href={volver} className="boton-redondo" aria-label={etiqueta}>
-        <Icono nombre="atras" tamano={20} grosor={2} />
-      </Link>
+      <BotonVolver volver={volver} etiqueta={etiqueta} />
       <h1>{titulo}</h1>
       <span aria-hidden="true" />
     </div>

@@ -76,3 +76,17 @@ export function correoValido(valor: string | undefined | null): string | null {
   if (correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return null;
   return correo;
 }
+
+// "Daniela Pérez" -> "Daniela P." (nombre y la inicial del apellido), para
+// opciones cortas. Con un solo nombre se queda igual.
+export function nombreConInicial(nombre: string): string {
+  const partes = nombre.trim().split(/\s+/);
+  return partes.length > 1 ? `${partes[0]} ${partes[1].charAt(0).toUpperCase()}.` : partes[0] ?? nombre;
+}
+
+// Si dos personas quedarían con el mismo nombre corto, a esas se les deja el
+// nombre completo para poder distinguirlas.
+export function nombresCortos<T extends { id: string; nombre: string }>(gente: T[]): Map<string, string> {
+  const cortos = gente.map((g) => nombreConInicial(g.nombre));
+  return new Map(gente.map((g, i) => [g.id, cortos.filter((c) => c === cortos[i]).length > 1 ? g.nombre : cortos[i]]));
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Cargador } from "./Cargador";
+import { registrarPantalla } from "@/lib/historial";
 
 // Muestra la animación de carga de Nura en cualquier cambio de pantalla:
 // también al abrir una pantalla dentro de otra (una cita, un cliente), al
@@ -31,6 +32,7 @@ export function CargaNavegacion() {
   // Llegó la pantalla nueva: se quita.
   useEffect(() => {
     enPantalla.current = clave(ruta, parametros.toString());
+    registrarPantalla(enPantalla.current);
     window.clearTimeout(espera.current);
     window.clearTimeout(limite.current);
     setVisible(false);

@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ventana } from "@/components/Ventana";
 import { useFormulario } from "@/lib/useFormulario";
-import { duracionTexto, pesos } from "@/lib/formato";
+import { duracionTexto, nombresCortos, pesos } from "@/lib/formato";
 import { aMinutos, diaSemana, etiquetaDia, fechaLarga } from "@/lib/tiempo";
 import { horasLibres, turnosDelDia, type Ocupado, type Turno } from "@/lib/disponibilidad";
 import { reservarCita, revisarCupon, type EstadoReserva } from "./acciones";
 
 type Servicio = { id: string; nombre: string; duracion_min: number; precio: number };
-type Estilista = { id: string; nombre: string; horarios: Turno[] };
+type Estilista = { id: string; nombre: string; foto_url?: string | null; horarios: Turno[] };
 
 const EN_PLURAL = ["los domingos", "los lunes", "los martes", "los miércoles", "los jueves", "los viernes", "los sábados"];
 const MESES_LARGOS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -63,6 +63,7 @@ export function FormularioReserva({
   const servicio = servicios.find((s) => s.id === servicioId);
   const [eligiendo, setEligiendo] = useState(!servicio);
   const estilista = equipo.find((e) => e.id === estilistaId);
+  const cortos = useMemo(() => nombresCortos(equipo), [equipo]);
   const [codigo, setCodigo] = useState((cuponInicial ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20));
   const [cupon, setCupon] = useState<{ codigo: string; descuento: number; final: number } | null>(null);
   const [errorCupon, setErrorCupon] = useState<string | null>(null);
@@ -185,8 +186,21 @@ export function FormularioReserva({
           <h2 id="paso-quien" className="etiqueta">Con quién</h2>
           <div className="chips-equipo">
             {equipo.map((e) => (
-              <button key={e.id} type="button" className={`chip${estilistaId === e.id ? " activo" : ""}`} aria-pressed={estilistaId === e.id} onClick={() => setEstilistaId(e.id)}>
-                {e.nombre.split(" ")[0]}
+              <button
+                key={e.id}
+                type="button"
+                className={`chip chip-barbero${estilistaId === e.id ? " activo" : ""}`}
+                aria-pressed={estilistaId === e.id}
+                aria-label={e.nombre}
+                onClick={() => setEstilistaId(e.id)}
+              >
+                {e.foto_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={e.foto_url} alt="" className="chip-foto" />
+                ) : (
+                  <span className="chip-foto chip-inicial" aria-hidden="true">{e.nombre.charAt(0).toUpperCase()}</span>
+                )}
+                {cortos.get(e.id)}
               </button>
             ))}
           </div>

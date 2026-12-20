@@ -1371,3 +1371,8 @@ a.enlace-tarjeta { text-decoration: none; color: inherit; flex-wrap: nowrap; }
   .carrusel-equipo { margin: 0 -24px; }
   .carrusel-pista { padding-inline: 24px; scroll-padding-inline: 24px; }
 }
+
+/* Reservar · Con quién: foto y nombre con inicial del apellido. */
+.chip.chip-barbero { gap: 8px; padding: 0 14px 0 5px; min-height: 42px; font-size: 14px; }
+.chip-foto { width: 32px; height: 32px; border-radius: 999px; object-fit: cover; flex: none; background: var(--superficie-200); }
+.chip-inicial { display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--accion-100); color: var(--accion-700); }
